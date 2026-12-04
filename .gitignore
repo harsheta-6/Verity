@@ -15,6 +15,11 @@ htmlcov/
 build/
 dist/
 
+# Reproducible generated datasets
+data/generated/
+data/raw/
+.local/
+
 # Local editors and operating systems
 .idea/
 .vscode/

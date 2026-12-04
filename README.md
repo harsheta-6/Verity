@@ -9,7 +9,10 @@ ledger, independent verification, evidence-linked reports, and gated actions.
 Phase 0 foundations are implemented: configuration, shared
 [data contracts](docs/data-contracts.md), the async model-provider interface,
 validated structured output, bounded retries, and JSON logging with run IDs.
-The analysis agent, database, verification pipeline, and UI are not built yet.
+Phase 1 is implemented and verified on PostgreSQL: seeded e-commerce data,
+a complete 45,211-row public dataset, the ground-truth dictionary, and a restricted
+analytics login with a statement timeout. The analysis agent, verification
+pipeline, and UI are pending.
 See [the progress checklist](docs/progress.md) for the review checkpoints.
 
 ## Local setup (PowerShell)
@@ -63,6 +66,7 @@ are cached for the process lifetime; restart after changing configuration.
 | `VERITY_LOG_LEVEL` | `DEBUG`, `INFO`, `WARNING`, `ERROR`, or `CRITICAL` | `INFO` |
 | `VERITY_DATABASE_URL` | PostgreSQL connection for Verity's state | Unconfigured |
 | `VERITY_ANALYTICS_DATABASE_URL` | PostgreSQL connection for the analyzed data | Unconfigured |
+| `VERITY_ADMIN_DATABASE_URL` | Setup/import credential; kept away from agents | Unconfigured |
 | `VERITY_MODEL_API_KEY` | Credential for the model provider | Unconfigured |
 | `VERITY_MODEL_BASE_URL` | OpenAI-compatible API base URL | `https://api.openai.com/v1` |
 | `VERITY_MODEL_NAME` | Model used by the configured provider | `gpt-4.1-mini` |
@@ -72,10 +76,41 @@ are cached for the process lifetime; restart after changing configuration.
 Database URLs must include a database name, for example
 `postgresql://USER:PASSWORD@localhost:5432/verity`. Both URLs and the API key are
 masked in settings representations. `.env` and local environments are ignored by
-Git. The separate read-only analytics role will be provisioned and enforced in
-the database and executor phases; configuration alone does not enforce it.
+Git. Phase 1 provisions the read-only role; Phase 2 will add executor SQL
+restrictions. Configuration alone does not enforce query safety.
 
 Configuration uses [Pydantic Settings](https://docs.pydantic.dev/latest/concepts/pydantic_settings/).
+
+## Generate synthetic data
+
+```powershell
+.\.venv\Scripts\python.exe -m bench.generate
+```
+
+This exports a PostgreSQL seed to `data/generated/synthetic.sql` with six related
+tables, exact monthly revenue, a regional drop, a pricing error, and abnormal
+cohort inactivity. Existing files are preserved. The default seed is `42`.
+See [the generator guide](bench/README.md) for the schema diagram, alternate
+seeds, and local SQL validation.
+
+## PostgreSQL and the public dataset
+
+Follow [the database setup guide](docs/database.md) for the portable Windows
+runtime or an existing dedicated PostgreSQL database. It loads both datasets,
+creates separate state/data ownership, and grants the analytics role SELECT only.
+The public import is the complete UCI Bank Marketing `bank-full.csv`, with source
+attribution, pinned checksums, raw fields, and explicit missing-value handling.
+
+Review [the data dictionary](docs/data-dictionary.md) for every field and planted
+truth. Re-run the full acceptance and integration checks after setup:
+
+```powershell
+.\.venv\Scripts\python.exe -m bench.check_phase1
+.\.venv\Scripts\python.exe -m pytest --postgres -q
+```
+
+The [saved acceptance report](docs/phase1-validation.json) records actual
+PostgreSQL results and permission/timeout SQLSTATEs, without credentials.
 
 ## Checks
 

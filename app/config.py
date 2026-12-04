@@ -30,6 +30,7 @@ class Settings(BaseSettings):
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"] = "INFO"
     database_url: SecretStr | None = None
     analytics_database_url: SecretStr | None = None
+    admin_database_url: SecretStr | None = None
     model_api_key: SecretStr | None = None
     model_base_url: AnyHttpUrl = AnyHttpUrl("https://api.openai.com/v1")
     model_name: str = Field(default="gpt-4.1-mini", min_length=1, pattern=r"\S")
@@ -45,14 +46,20 @@ class Settings(BaseSettings):
             raise ValueError("Provider URL must use HTTPS except on loopback hosts")
         return value
 
-    @field_validator("database_url", "analytics_database_url", "model_api_key", mode="before")
+    @field_validator(
+        "database_url",
+        "analytics_database_url",
+        "admin_database_url",
+        "model_api_key",
+        mode="before",
+    )
     @classmethod
     def empty_secret_is_unconfigured(cls, value: object) -> object:
         if isinstance(value, str) and not value.strip():
             return None
         return value
 
-    @field_validator("database_url", "analytics_database_url")
+    @field_validator("database_url", "analytics_database_url", "admin_database_url")
     @classmethod
     def validate_postgres_url(cls, value: SecretStr | None) -> SecretStr | None:
         if value is not None:

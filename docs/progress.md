@@ -64,12 +64,75 @@ Validated locally on Python 3.13.0:
   run-ID isolation are covered by offline tests.
 
 Phase 0 implementation and offline acceptance are complete. Review checkpoint:
-awaiting user evaluation before Phase 1. No Phase 0 changes have been staged,
+the user requested Phase 1, Steps 1 and 2. No Phase 0 changes were staged,
+committed, or pushed by the implementation assistant.
+
+## Phase 1: The data
+
+- [x] Step 1: E-commerce schema: customers, orders, order_items, products, regions, refunds.
+- [x] Step 2: Fixed-seed generator with planted revenue, regional drop, pricing error, and inactivity.
+- [x] Step 3: Data dictionary documenting the planted truths.
+- [x] Step 4: Load a real, messy public dataset as a second dataset.
+- [x] Step 5: Read-only database role with a statement timeout.
+
+The user requested completion of the remaining steps before review. See
+[the generator guide](../bench/README.md), [data dictionary](data-dictionary.md),
+and [database guide](database.md).
+
+### Steps 1 and 2 verification
+
+- Shared DDL includes primary/foreign keys, money/quantity checks, indexes, and
+  a composite refund-to-item/order foreign key.
+- Default data includes four regions, 240 customers, 16 products, 1,968 orders
+  (1,920 completed), multiple items per order, and 261 partial refunds.
+- Same-seed exports are byte-identical and preserve global random state.
+- Independent SQL checks verify all six monthly revenue totals, a 25% West drop,
+  eight pricing-error lines, and 75% versus 10% May-to-June cohort inactivity.
+- SQL checks verify exact line/order reconciliation, refund limits, nulls,
+  timestamp boundaries, and foreign-key integrity on seeds 42 and 7.
+- Tests demonstrate that join fan-out and missing status filters inflate revenue.
+- Full suite: 160 tests passed, including 38 synthetic-data tests; lint and
+  formatting checks passed.
+- Generated the default PostgreSQL artifact at `data/generated/synthetic.sql`:
+  13,547 item rows, with generated output excluded from Git.
+
+The first two steps were initially validated in SQLite. The final phase acceptance
+below uses actual PostgreSQL, including privileges and timestamps.
+
+### Steps 3–5 and phase acceptance
+
+- Documented every synthetic column, joins/grains, money/time/null semantics,
+  all monthly regional targets, and the exact drop/pricing/inactivity truths.
+- Downloaded and SHA-256 pinned UCI Bank Marketing's complete 45,211-row CSV.
+  Loaded it into `analytics_public`, preserving original strings in JSONB and
+  source row positions alongside normalized fields. Attribution: CC BY 4.0.
+- Installed a SHA-512-verified portable PostgreSQL 19.0 runtime under ignored
+  `.local/`. The localhost-only cluster uses generated credentials and SCRAM.
+- Loaded both datasets into separate analytics schemas, with NOLOGIN data
+  ownership and an isolated state-writer role.
+- Logged in as `verity_analytics` and checked every planted truth with plain SQL.
+  Checked public row counts, source hashes, and missing-value transformations.
+- Verified 12 prohibited operations return insufficient-privilege SQLSTATE
+  `42501`, including DML, table/schema/temp creation, state access, and role
+  escalation. Probes disable the read-only transaction default to prove actual
+  ACL enforcement and always roll back.
+- Verified the real three-second statement timeout cancels `pg_sleep(4)` with
+  SQLSTATE `57014`.
+- Verified setup can run repeatedly without duplicate imports, state-writer
+  isolation, and SELECT-only defaults for future data-owner tables.
+- Full suite with `--postgres`: 175 tests passed, including all four PostgreSQL
+  integration tests. Regular offline suite: 171 passed, four explicitly skipped.
+- Lint/formatting checks passed. Graceful local database stop/restart passed.
+
+Acceptance evidence: [phase1-validation.json](phase1-validation.json).
+Phase 1 is complete. Review checkpoint: awaiting user evaluation before Phase 2.
+The local database is running for review. Credentials, runtime files, source
+archives, and generated SQL are ignored by Git. No changes have been staged,
 committed, or pushed by the implementation assistant.
 
 ## Remaining phases
 
-- [ ] Phase 1: Synthetic data, planted truths, public dataset, and read-only database role.
+- [x] Phase 1: Synthetic data, planted truths, public dataset, and read-only database role.
 - [ ] Phase 2: Analyst agent, sandboxed executor, and run/query persistence.
 - [ ] Phase 3: Tier 1 verifiers and mutation benchmark with measured results.
 - [ ] Phase 4: Claim extraction, numeric matching, and claim/verdict ledger.

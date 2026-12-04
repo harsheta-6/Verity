@@ -33,6 +33,7 @@ def _run(*, provider_demo: bool, provider_live: bool) -> int:
             for value in (
                 settings.database_url,
                 settings.analytics_database_url,
+                settings.admin_database_url,
                 settings.model_api_key,
             )
             if value is not None

@@ -50,10 +50,11 @@ def test_credentials_are_masked():
     settings = Settings(
         database_url="postgresql://writer:database-secret@localhost:5432/verity",
         analytics_database_url="postgresql://reader:readonly-secret@localhost:5432/verity",
+        admin_database_url="postgresql://admin:admin-secret@localhost:5432/verity",
         model_api_key="provider-secret",
     )
     rendered = repr(settings) + settings.model_dump_json()
-    for secret in ["database-secret", "readonly-secret", "provider-secret"]:
+    for secret in ["database-secret", "readonly-secret", "provider-secret", "admin-secret"]:
         assert secret not in rendered
     assert settings.model_api_key.get_secret_value() == "provider-secret"
 

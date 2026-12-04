@@ -5,6 +5,12 @@ import logging
 import pytest
 
 
+def pytest_addoption(parser):
+    parser.addoption(
+        "--postgres", action="store_true", help="Run live PostgreSQL integration tests"
+    )
+
+
 @pytest.fixture(autouse=True)
 def restore_logging():
     loggers = [logging.getLogger(name) for name in ("", "httpx", "httpcore")]
