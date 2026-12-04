@@ -9,6 +9,7 @@ description = "A verified data-analysis agent with evidence-linked reports and g
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
+    "httpx>=0.28,<1",
     "pydantic>=2.12,<3",
     "pydantic-settings>=2.12,<3",
 ]

@@ -60,7 +60,7 @@ def test_credentials_are_masked():
 
 def test_cli_reports_presence_without_credentials(monkeypatch, capsys):
     monkeypatch.setenv("VERITY_MODEL_API_KEY", "private-key")
-    assert main() == 0
+    assert main([]) == 0
     output = capsys.readouterr().out
     assert '"model_api_key_configured": true' in output
     assert "private-key" not in output
@@ -68,7 +68,7 @@ def test_cli_reports_presence_without_credentials(monkeypatch, capsys):
 
 def test_cli_rejects_invalid_config_without_leaking_input(monkeypatch, capsys):
     monkeypatch.setenv("VERITY_DATABASE_URL", "https://user:private-password@example.com")
-    assert main() == 1
+    assert main([]) == 1
     output = capsys.readouterr().out
     assert "database_url" in output
     assert "private-password" not in output

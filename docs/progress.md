@@ -1,17 +1,20 @@
 # Build progress
 
-Each step pauses for review before the next begins. Commits and pushes are manual.
+Review checkpoints are at the end of each phase, per the updated user instruction.
+Commits and pushes are manual.
 A phase is complete only when its stated acceptance test passes.
 
 ## Phase 0: Foundations
 
 - [x] Step 1: Repository, Python project, and configuration for keys and database URLs.
 - [x] Step 2: Pydantic contracts for runs, queries, claims, verdicts, actions, and benchmark cases.
-- [ ] Step 3: Model-provider interface, structured output validation, retry/backoff, and clear errors.
-- [ ] Step 4: Structured logging with a run ID on every log line.
+- [x] Step 3: Model-provider interface, structured output validation, retry/backoff, and clear errors.
+- [x] Step 4: Structured logging with a run ID on every log line.
 
 Acceptance test: call the provider interface and receive a validated structured object.
-This test is pending; Steps 1 and 2 alone do not complete Phase 0.
+Passed using offline HTTP fixtures through the real provider adapter. A validated
+Pydantic object is returned. Live API credentials and model availability remain
+untested; the fixture check makes no model-quality claim.
 
 ### Step 1 verification
 
@@ -40,8 +43,29 @@ Validated locally on Python 3.13.0:
 - Invalid row shapes/counts, implicit decimal precision loss, missing evidence,
   invalid confidence, and inconsistent gate/mutation metadata are rejected.
 
-Review checkpoint: awaiting evaluation before starting Step 3. Step 2 changes have
-not been staged, committed, or pushed by the implementation assistant.
+The user requested completion of the whole phase before the next review.
+
+### Steps 3 and 4 verification
+
+Implemented the async provider protocol, OpenAI-compatible adapter, plain/structured
+methods, bounded retries with backoff/jitter, typed failures, timeout handling, and
+JSON logs with async-safe run context. See [the provider guide](providers.md).
+
+Validated locally on Python 3.13.0:
+
+- `python -m pytest -q`: 122 tests passed.
+- `python -m ruff check .`: passed.
+- `python -m ruff format --check .`: passed.
+- `python -m app --provider-demo`: plain completion and validated structured object;
+  all six log records carried the same run ID as the output.
+- `python -m app`: configuration check passed without network access.
+- Rate limits, retries, malformed envelopes/JSON, invalid structured output,
+  refusals, authentication errors, timeouts, cancellation, redaction, and concurrent
+  run-ID isolation are covered by offline tests.
+
+Phase 0 implementation and offline acceptance are complete. Review checkpoint:
+awaiting user evaluation before Phase 1. No Phase 0 changes have been staged,
+committed, or pushed by the implementation assistant.
 
 ## Remaining phases
 
