@@ -6,7 +6,8 @@ ledger, independent verification, evidence-linked reports, and gated actions.
 
 ## Current status
 
-Phase 0, Step 1 is implemented: Python project setup and validated configuration.
+Phase 0, Steps 1 and 2 are implemented: Python project setup, validated configuration,
+and the shared [data contracts](docs/data-contracts.md).
 The analysis agent, database, verification pipeline, and UI are not built yet.
 See [the progress checklist](docs/progress.md) for the review checkpoints.
 

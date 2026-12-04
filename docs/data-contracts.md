@@ -1,0 +1,119 @@
+# Data contracts
+
+`app/models.py` defines the shared Pydantic contracts from the build plan. Use
+`model_validate()` or `model_validate_json()` at incoming boundaries and
+`model_dump_json()` for JSON storage or transport. Unknown fields, invalid enum
+values, blank text, and non-finite numeric result values are rejected. JSON
+schemas are available through `model_json_schema()` for future structured output.
+
+These are record validation rules. Referenced records must be resolved by the
+future ledger service, SQL must pass through the executor, and action eligibility
+must be decided by the action engine. Constructing a record does not perform any
+of those operations. Revalidate changed records at persistence boundaries;
+in-place mutation and unchecked `model_copy(update=...)` bypass construction checks.
+
+## Records
+
+| Contract | Contents |
+| --- | --- |
+| `Run` | UUID, question, dataset, status, and timezone-aware creation time (UTC by default) |
+| `QueryRecord` | UUID, run UUID, role, SQL, capped result columns/rows, observed row count, duration in milliseconds, error, and truncation flag |
+| `Claim` | UUID, run UUID, text, claim type, cell coordinates, and optional linked query UUID |
+| `Verdict` | Claim UUID, verification tier, status, confidence from 0 to 1, reason, and evidence references |
+| `Action` | UUID, run UUID, kind, JSON payload, risk tier, evidence claim UUIDs, gate result/reasons, and approval state |
+| `BenchmarkCase` | UUID, correct base SQL, optional mutated candidate SQL, mutation type, expected label, and optional verifier outcome |
+
+IDs are generated for new records; foreign IDs must be supplied. New runs start
+`pending`; neither construction nor parsing marks them completed or verified.
+
+## Query results and evidence
+
+Results store at most 1,000 rows. Each row must have exactly as many cells as there
+are column labels. Duplicate column labels are supported: references use positions
+rather than names. Empty successful results retain their column labels. Failed
+queries contain an error and no result data, with a zero row count.
+
+`row_count` counts rows observed by the executor. For complete results, it equals
+the stored row count. For truncated results, it must exceed the stored row count
+and is a lower bound on the full result. The future executor can fetch one extra
+row to detect truncation without materializing the entire result.
+
+Cells contain JSON scalars: strings, integers, finite floats, booleans, or null.
+The executor will normalize dates to ISO strings and exact decimals to strings
+without losing precision. Numeric verification must parse decimal strings as
+decimals rather than compare them lexically.
+
+`CellReference(row_index=0, column_index=1)` points to the second cell in the first
+stored row. A claim with cell references must have a `linked_query`. An
+`EvidenceReference` supplies a query UUID and optionally a cell coordinate.
+Coordinates cannot be negative or fractional. The ledger service will check
+that the query exists, belongs to the same run, and contains the referenced cell.
+
+## Categories and defaults
+
+- Run status: `pending`, `running`, `completed`, `failed`.
+- Query role: `primary`, `rederived`.
+- Claim type: `numeric`, `comparison`, `trend`, `causal`, `other`.
+- Verification tier: `1` mechanical, `2` statistical, `3` LLM judge.
+- Verdict status: `supported`, `contradicted`, `unverifiable`.
+- Action kind: `internal_note`, `alert`, `ticket`, `scheduled_query`.
+- Risk tier: `low`, `medium`, `high` (must be supplied explicitly).
+- Gate result: `pending` (default), `allowed`, `blocked`.
+- Approval state: `not_required` (default), `pending`, `approved`, `rejected`.
+- Mutation type: `none`, `drop_filter`, `join_type`, `fan_out`, `date_boundary`,
+  `remove_distinct`, `denominator`.
+
+Supported verdicts require at least one evidence reference. A reference alone
+does not prove a claim; verifiers will decide its validity. Confidence records a
+verifier's score, not a calibrated probability.
+
+Actions require at least one evidence claim UUID. Blocked actions require a
+reason. High-risk actions must supply an explicit approval state other than
+`not_required`; they should start `pending`. Gate eligibility and approval are
+separate: an allowed gate does not authorize dispatch without any required
+approval. Gate enforcement, approval transitions, and the outbox are Phase 7 work.
+
+Correct benchmark baselines use `mutation_type="none"` and have no candidate.
+Faulty cases require a mutation type and changed candidate SQL. Expected labels
+are ground truth supplied by the benchmark author; these models do not prove
+that a mutation actually changes the result. `verifier_outcome` starts null until
+evaluation and then uses the three verdict statuses, preserving abstention.
+
+## Example
+
+```python
+from app.models import Claim, QueryRecord, Run, Verdict
+
+run = Run(question="What is revenue?", dataset="synthetic_ecommerce")
+query = QueryRecord(
+    run_id=run.id,
+    role="primary",
+    sql="SELECT 91 AS revenue",
+    result_columns=["revenue"],
+    result_rows=[[91]],
+    row_count=1,
+    runtime_ms=1.5,
+)
+claim = Claim(
+    run_id=run.id,
+    text="Revenue is 91.",
+    type="numeric",
+    linked_query=query.id,
+    referenced_cells=[{"row_index": 0, "column_index": 0}],
+)
+verdict = Verdict(
+    claim_id=claim.id,
+    tier=1,
+    status="supported",
+    confidence=1.0,
+    reason="Example only: the number matches the referenced result cell.",
+    evidence_refs=[{"query_id": query.id, "cell": {"row_index": 0, "column_index": 0}}],
+)
+assert Verdict.model_validate_json(verdict.model_dump_json()) == verdict
+```
+
+This example constructs and validates records locally. It does not execute SQL
+or run a verifier. See the contract tests for linked records and invalid inputs.
+
+Pydantic references: [models](https://docs.pydantic.dev/latest/concepts/models/)
+and [validators](https://docs.pydantic.dev/latest/concepts/validators/).
