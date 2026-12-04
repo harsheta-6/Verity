@@ -6,7 +6,7 @@ verification/action policies are enforced by their respective services.
 
 from datetime import UTC, datetime
 from enum import IntEnum, StrEnum
-from typing import Annotated, Self
+from typing import Annotated, Literal, Self
 from uuid import UUID, uuid4
 
 from pydantic import (
@@ -129,6 +129,7 @@ class QueryRecord(Contract):
     run_id: UUID
     role: QueryRole
     sql: NonBlankText
+    executed_sql: NonBlankText | None = None
     result_columns: list[NonBlankText] = Field(default_factory=list)
     result_rows: list[list[ResultCell]] = Field(default_factory=list, max_length=MAX_RESULT_ROWS)
     row_count: NonNegativeInt
@@ -254,3 +255,21 @@ class BenchmarkCase(Contract):
         ):
             raise ValueError("Faulty cases require a mutation type and a changed candidate query")
         return self
+
+
+class SqlDraft(Contract):
+    sql: Annotated[NonBlankText, Field(max_length=20_000)]
+
+
+class NarrativeDraft(Contract):
+    text: Annotated[NonBlankText, Field(max_length=12_000)]
+    caveats: list[NonBlankText] = Field(default_factory=list, max_length=20)
+
+
+class AnalysisResult(Contract):
+    run: Run
+    queries: list[QueryRecord] = Field(default_factory=list)
+    narrative: NarrativeDraft | None = None
+    error: NonBlankText | None = None
+    provider_mode: Literal["live", "fixture"]
+    verification_status: Literal["not_run"] = "not_run"

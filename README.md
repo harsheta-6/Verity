@@ -11,8 +11,11 @@ Phase 0 foundations are implemented: configuration, shared
 validated structured output, bounded retries, and JSON logging with run IDs.
 Phase 1 is implemented and verified on PostgreSQL: seeded e-commerce data,
 a complete 45,211-row public dataset, the ground-truth dictionary, and a restricted
-analytics login with a statement timeout. The analysis agent, verification
-pipeline, and UI are pending.
+analytics login with a statement timeout. Phase 2 adds schema introspection,
+guarded SELECT execution, an analyst workflow, and persistent runs/queries.
+Its ten-question acceptance uses scripted model fixtures and real PostgreSQL;
+live model validation is deferred. All narratives remain unverified drafts.
+The verifier pipeline and UI are pending.
 See [the progress checklist](docs/progress.md) for the review checkpoints.
 
 ## Local setup (PowerShell)
@@ -111,6 +114,21 @@ truth. Re-run the full acceptance and integration checks after setup:
 
 The [saved acceptance report](docs/phase1-validation.json) records actual
 PostgreSQL results and permission/timeout SQLSTATEs, without credentials.
+
+## Analyze and reload a run
+
+With the Phase 1 database running:
+
+```powershell
+.\.venv\Scripts\python.exe -m app analyze --fixture-case west_revenue
+.\.venv\Scripts\python.exe -m bench.check_phase2 --output docs/phase2-validation.json
+```
+
+The first command saves SQL, actual results, and an unverified narrative. Use
+`python -m app show-run REPLACE_WITH_RUN_UUID` to load it again. The second runs
+all ten fixture questions and thirteen unsafe SQL scenarios. See
+[the analyst/executor guide](docs/analysis.md) for all CLI commands, the live-model
+path, supported SQL, result limits, and persistence behavior.
 
 ## Checks
 

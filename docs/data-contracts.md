@@ -17,7 +17,7 @@ in-place mutation and unchecked `model_copy(update=...)` bypass construction che
 | Contract | Contents |
 | --- | --- |
 | `Run` | UUID, question, dataset, status, and timezone-aware creation time (UTC by default) |
-| `QueryRecord` | UUID, run UUID, role, SQL, capped result columns/rows, observed row count, duration in milliseconds, error, and truncation flag |
+| `QueryRecord` | UUID, run UUID, role, proposed SQL, optional executed SQL, capped result columns/rows, observed row count, duration in milliseconds, error, and truncation flag |
 | `Claim` | UUID, run UUID, text, claim type, cell coordinates, and optional linked query UUID |
 | `Verdict` | Claim UUID, verification tier, status, confidence from 0 to 1, reason, and evidence references |
 | `Action` | UUID, run UUID, kind, JSON payload, risk tier, evidence claim UUIDs, gate result/reasons, and approval state |
@@ -27,6 +27,12 @@ IDs are generated for new records; foreign IDs must be supplied. New runs start
 `pending`; neither construction nor parsing marks them completed or verified.
 
 ## Query results and evidence
+
+Phase 2 adds `SqlDraft`, `NarrativeDraft`, and `AnalysisResult`. Analysis results
+include `provider_mode` (`live` or `fixture`) and a fixed `verification_status` of
+`not_run`. Completed analyses are unverified drafts until later verification
+phases. `QueryRecord.executed_sql` holds the exact bounded SQL used by the
+executor; it stays null when the SQL guard rejects a draft before execution.
 
 Results store at most 1,000 rows. Each row must have exactly as many cells as there
 are column labels. Duplicate column labels are supported: references use positions

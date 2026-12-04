@@ -90,7 +90,16 @@ def main(argv: list[str] | None = None) -> int:
     modes.add_argument(
         "--provider-live", action="store_true", help="Make two real model requests using .env"
     )
+    from app.cli import add_commands
+
+    add_commands(parser)
     args = parser.parse_args(argv)
+    if args.command is not None:
+        from app.cli import run_command
+
+        if args.provider_demo or args.provider_live:
+            parser.error("Provider probes cannot be combined with analysis commands")
+        return run_command(args)
     with run_context():
         return _run(provider_demo=args.provider_demo, provider_live=args.provider_live)
 

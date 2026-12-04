@@ -13,7 +13,7 @@ def pytest_addoption(parser):
 
 @pytest.fixture(autouse=True)
 def restore_logging():
-    loggers = [logging.getLogger(name) for name in ("", "httpx", "httpcore")]
+    loggers = [logging.getLogger(name) for name in ("", "httpx", "httpcore", "sqlglot")]
     states = [(logger, logger.level, logger.handlers[:]) for logger in loggers]
     yield
     for logger, level, handlers in states:

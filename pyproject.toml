@@ -13,6 +13,7 @@ dependencies = [
     "pydantic>=2.12,<3",
     "pydantic-settings>=2.12,<3",
     "psycopg[binary]>=3.2,<4",
+    "sqlglot>=28,<29",
 ]
 
 [project.optional-dependencies]
@@ -23,6 +24,7 @@ include = ["app*", "bench*"]
 
 [tool.setuptools.package-data]
 bench = ["*.sql"]
+app = ["*.sql"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

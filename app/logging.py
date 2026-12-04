@@ -73,3 +73,5 @@ def configure_logging(
     # HTTP debug output can include request URLs and headers.
     logging.getLogger("httpx").setLevel(logging.WARNING)
     logging.getLogger("httpcore").setLevel(logging.WARNING)
+    # SQLGlot's unsupported-syntax warnings can echo the submitted SQL.
+    logging.getLogger("sqlglot").setLevel(logging.ERROR)

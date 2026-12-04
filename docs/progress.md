@@ -125,15 +125,43 @@ below uses actual PostgreSQL, including privileges and timestamps.
 - Lint/formatting checks passed. Graceful local database stop/restart passed.
 
 Acceptance evidence: [phase1-validation.json](phase1-validation.json).
-Phase 1 is complete. Review checkpoint: awaiting user evaluation before Phase 2.
+Phase 1 is complete. The user requested continuation to Phase 2.
 The local database is running for review. Credentials, runtime files, source
 archives, and generated SQL are ignored by Git. No changes have been staged,
+committed, or pushed by the implementation assistant.
+
+## Phase 2: Analyst agent and sandboxed executor
+
+- [x] Step 1: Live schema introspection with compact column/key descriptions.
+- [x] Step 2: SQLGlot SELECT policy, dataset scoping, read-only execution, row/time limits.
+- [x] Step 3: Structured SQL generation, sandbox execution, and structured narrative drafting.
+- [x] Step 4: Persist and reload runs, query records, result rows, and narrative/error states.
+
+The user explicitly deferred live-model validation and selected fixture testing.
+Acceptance used scripted provider responses with actual PostgreSQL for metadata,
+SQL execution, and persistence. Ten CLI-ready questions returned expected SQL
+results and saved narratives; thirteen malicious SQL drafts were blocked before
+untrusted SQL execution and persisted as failed attempts. This demonstrates pipeline
+behavior, not live text-to-SQL reasoning quality.
+
+Additional validation covers schema primary/composite foreign keys, original and
+executed SQL history, truncation, real executor timeout, exact numerics, empty and
+failed queries, result size limits, role/state isolation, ledger transitions,
+provider failures, cancellation, and CLI reload. In-flight query attempts remain
+recorded when a run is cancelled. All outputs retain `verification_status=not_run`.
+
+Final validation: 268 tests passed with live PostgreSQL enabled, including 14
+PostgreSQL integration tests. Lint, formatting, and dependency checks passed.
+
+Review [the analysis guide](analysis.md) and [acceptance report](phase2-validation.json).
+Phase 2 implementation and fixture acceptance are complete. Live model validation
+remains deferred by user choice. Awaiting review before Phase 3; no files staged,
 committed, or pushed by the implementation assistant.
 
 ## Remaining phases
 
 - [x] Phase 1: Synthetic data, planted truths, public dataset, and read-only database role.
-- [ ] Phase 2: Analyst agent, sandboxed executor, and run/query persistence.
+- [x] Phase 2: Analyst agent, sandboxed executor, and run/query persistence (fixture acceptance).
 - [ ] Phase 3: Tier 1 verifiers and mutation benchmark with measured results.
 - [ ] Phase 4: Claim extraction, numeric matching, and claim/verdict ledger.
 - [ ] Phase 5: Statistical checks, independent LLM judge, and tier routing.
