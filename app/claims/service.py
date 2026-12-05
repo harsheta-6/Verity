@@ -16,13 +16,21 @@ logger = logging.getLogger(__name__)
 
 class ClaimReviewer:
     def __init__(
-        self, extractor: ClaimExtractor, verifier, inspector, ledger: Ledger, *, mode: str
+        self,
+        extractor: ClaimExtractor,
+        verifier,
+        inspector,
+        ledger: Ledger,
+        *,
+        mode: str,
+        router=None,
     ) -> None:
         self.extractor = extractor
         self.verifier = verifier
         self.inspector = inspector
         self.ledger = ledger
         self.mode = mode
+        self.router = router
 
     async def review(self, run_id):
         analysis = await asyncio.to_thread(self.ledger.get, run_id)
@@ -56,19 +64,23 @@ class ClaimReviewer:
                         source_span=TextSpan(start=0, end=len(narrative)),
                     )
                 ]
-            verdicts = []
+            verdicts, routes, statistical_queries = [], [], []
             for claim in claims:
-                verdict = (
-                    Verdict(
+                if error:
+                    verdict = Verdict(
                         claim_id=claim.id,
                         tier=1,
                         status="unverifiable",
                         confidence=0.0,
                         reason=error,
                     )
-                    if error
-                    else match_claim(claim, primary, dataset.id, checked.assessment)
-                )
+                elif self.router is not None:
+                    routed = await self.router.verify(claim, primary, dataset, checked.assessment)
+                    routes.append(routed.route)
+                    statistical_queries.extend(routed.queries)
+                    verdict = routed.route.final
+                else:
+                    verdict = match_claim(claim, primary, dataset.id, checked.assessment)
                 if verdict.status == "supported" and checked.rederived is not None:
                     verdict.evidence_refs.append(EvidenceReference(query_id=checked.rederived.id))
                 verdicts.append(verdict)
@@ -82,6 +94,8 @@ class ClaimReviewer:
                 verdicts=verdicts,
                 assessment=checked.assessment,
                 rederived=checked.rederived,
+                routes=routes,
+                statistical_queries=statistical_queries,
                 error=error,
             )
             await asyncio.to_thread(self.ledger.save_review, review)

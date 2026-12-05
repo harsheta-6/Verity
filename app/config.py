@@ -27,6 +27,7 @@ class Settings(BaseSettings):
     model_api_key: SecretStr | None = None
     model_base_url: AnyHttpUrl = AnyHttpUrl("https://api.openai.com/v1")
     model_name: str = Field(default="gpt-4.1-mini", min_length=1, pattern=r"\S")
+    judge_model_name: str | None = Field(default=None, min_length=1, pattern=r"\S")
     model_timeout_seconds: float = Field(default=30.0, gt=0, le=300, allow_inf_nan=False)
     model_max_attempts: int = Field(default=3, ge=1, le=5)
 
@@ -44,6 +45,7 @@ class Settings(BaseSettings):
         "analytics_database_url",
         "admin_database_url",
         "model_api_key",
+        "judge_model_name",
         mode="before",
     )
     @classmethod

@@ -14,8 +14,8 @@ MONTHS = (
 )
 MONTH_PATTERN = "(?:" + "|".join(MONTHS) + ")"
 CAUSAL = re.compile(
-    r"\bbecause\b|\bcaused\b|\bdue to\b|\bdriven by\b|\bled to\b|\bthanks to\b|"
-    r"\battributable to\b|\bresulted from\b|\bas a result of\b",
+    r"\bbecause\b|\bcaus(?:e[sd]?|ing|al(?:ity)?)\b|\bdue to\b|\bdriven by\b|\bled to\b|"
+    r"\bthanks to\b|\battribut(?:able|ed) to\b|\bresult(?:s|ed|ing)? from\b|\bas a result of\b",
     re.I,
 )
 DATE = re.compile(r"\b\d{4}-\d{2}(?:-\d{2})?\b|\b" + MONTH_PATTERN + r"\s+\d{4}\b", re.I)

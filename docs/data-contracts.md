@@ -58,7 +58,7 @@ that the query exists, belongs to the same run, and contains the referenced cell
 ## Categories and defaults
 
 - Run status: `pending`, `running`, `completed`, `failed`.
-- Query role: `primary`, `rederived`.
+- Query role: `primary`, `rederived`, `statistical`.
 - Claim type: `numeric`, `comparison`, `trend`, `causal`, `other`.
 - Verification tier: `1` mechanical, `2` statistical, `3` LLM judge.
 - Verdict status: `supported`, `contradicted`, `unverifiable`.
@@ -134,15 +134,18 @@ The application assigns UUIDs and query identity when converting drafts into cla
 Older `Claim` construction remains compatible; source spans and assertions are
 optional at the general contract boundary and required where the review needs them.
 
-`ClaimReview` is the complete mechanical snapshot: run/query identity, narrative
+`ClaimReview` is the review snapshot: run/query identity, narrative
 SHA-256, provider mode, ordered claims/verdicts, optional re-derived query and
 Tier 1 assessment, and a sanitized failure. It requires exactly one aligned verdict
-per claim. Supported records require numeric bindings, matching cell references,
-and passing query checks. The ledger enforces actual narrative coverage, ownership,
-cell bounds, and atomic persistence.
+per claim. Mechanical support requires numeric bindings and matching references;
+all support requires passing query checks. Phase 5 adds routing traces and saved
+statistical query records. Traces must match every final verdict; later tiers cannot
+override mechanical contradictions, statistical warnings, or causal policy.
+The ledger enforces coverage, ownership, cell bounds, and atomic persistence.
 
 `AnalysisResult` exposes saved `claims`, `verdicts`, and `claim_review_error`.
-Its status is `not_run`, `mechanical_claims_checked`, or `claim_checks_failed`.
+Its status is `not_run`, `mechanical_claims_checked`, `routed_claims_checked`, or
+`claim_checks_failed`. Query roles include `statistical` for supplemental evidence.
 Mechanical completion can include contradicted/unverifiable claims and does not
 authorize actions. See [the claim guide](claims.md) for precision, units, fallback
 behavior, and the boundary between numeric checks and later semantic verification.

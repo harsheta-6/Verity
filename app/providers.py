@@ -121,6 +121,10 @@ class ChatCompletionProvider:
     async def __aenter__(self) -> Self:
         return self
 
+    @property
+    def model_name(self) -> str:
+        return self._settings.model_name
+
     async def __aexit__(self, *exc: object) -> None:
         await self.aclose()
 

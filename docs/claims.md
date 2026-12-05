@@ -2,8 +2,9 @@
 
 Phase 4 adds optional mechanical claim reviews to completed analyses. Every
 extracted claim receives one verdict and retains its narrative span and query
-references. Statistical verification, semantic judging, retries, and actions are
-later phases. `supported` here means that the numeric bindings passed mechanical
+references. Statistical and semantic checks are available through the optional
+[Phase 5 router](verification.md); retries and actions remain later work.
+`supported` in the mechanical workflow means that numeric bindings passed its
 checks; it does not establish the full meaning of an arbitrary sentence.
 
 ## Review locally

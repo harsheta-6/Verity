@@ -232,13 +232,55 @@ Phase 4 implementation and fixture acceptance are complete. Live extraction
 quality and prompt iteration remain deferred by user choice. Awaiting user review
 before Phase 5. No changes were staged, committed, or pushed by the implementation assistant.
 
+## Phase 5: Statistical checks, judge, and routing
+
+- [x] Step 1: Sample-size warnings, upper-tail mean sensitivity, and period/population comparability.
+- [x] Step 2: Independent LLM judge and causal-claim enforcement.
+- [x] Step 3: Tier routing.
+- [x] Step 4: Benchmark with each tier's added value and false-positive rates.
+
+Statistical checks return typed Tier 2 risk assessments with explicit observation
+contracts. The judge requires a different configured model and receives only the
+claim, SQL and result. Causal claims, unresolved numeric bindings, unsafe query
+evidence and statistical gaps cannot be promoted by later stages. Low-confidence
+or invalid judge output abstains. No retry or action engine is included.
+
+The optional `--verify` workflow runs Tier 1 on every claim, then statistics and
+the judge only when needed. Trusted statistical plans remain caller configuration;
+the CLI abstains when a required plan is missing. `show-review` reloads per-tier
+traces and evidence. Final verdicts and supplemental statistical queries save
+atomically, including rollback for invalid references in intermediate traces.
+Existing mechanical-only runs and saved Phase 4 snapshots remain compatible.
+
+The rerun SQL benchmark retains 68/68 answer-changing fault catches with clean-query
+fixtures. Model-free checks remain 54/68; later tiers add zero SQL catches on this
+already-settled corpus. There are zero alerts on 32 clean controls and the same
+three alerts on 45 correct-outcome controls (6.67%) including equivalent mutations.
+Tier 2 adds eight risk flags on 12 controlled cases, with no alerts on four safe
+controls. The scripted judge adds two supports and two contradictions on eight
+semantic contract cases; causal cases never call it. No new false positives or
+scripted false supports are introduced on these controls. Risk flags, SQL faults,
+and semantic contract outcomes are reported separately.
+
+Final validation: 484 tests passed, including 40 PostgreSQL integration tests.
+Lint, formatting, dependency and diff whitespace checks passed. No dependencies
+were added. Validation covers judge isolation/model identity, policy, abstention,
+routing, all statistical checks, persistence, rollback, and CLI reload.
+
+Review [the verification guide](verification.md), [statistical contracts](statistical.md),
+and [the complete Phase 5 benchmark](phase5-benchmark.json). Implementation and
+fixture acceptance are complete. Live extraction, re-derivation and judge quality
+remain deferred by user choice; these measurements do not establish live model
+accuracy or production false-positive rates. Awaiting review before Phase 6.
+No files were staged, committed, or pushed by the implementation assistant.
+
 ## Remaining phases
 
 - [x] Phase 1: Synthetic data, planted truths, public dataset, and read-only database role.
 - [x] Phase 2: Analyst agent, sandboxed executor, and run/query persistence (fixture acceptance).
 - [x] Phase 3: Tier 1 verifiers and measured benchmark (live-model reasoning deferred).
 - [x] Phase 4: Claim extraction, numeric matching, and claim/verdict ledger (fixture acceptance).
-- [ ] Phase 5: Statistical checks, independent LLM judge, and tier routing.
+- [x] Phase 5: Statistical checks, independent LLM judge, and tier routing (fixture acceptance).
 - [ ] Phase 6: Retry loop with every attempt recorded.
 - [ ] Phase 7: Action drafting, risk gates, adversarial checks, outbox, and approvals.
 - [ ] Phase 8: Reports, stable URLs, and claim evidence pages.

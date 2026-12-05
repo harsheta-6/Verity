@@ -31,6 +31,18 @@ CREATE TABLE IF NOT EXISTS verity.query_records (
 CREATE INDEX IF NOT EXISTS query_records_run_idx ON verity.query_records(run_id, recorded_at);
 CREATE INDEX IF NOT EXISTS runs_created_idx ON verity.runs(created_at);
 
+DO $$ BEGIN
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_constraint WHERE conrelid='verity.query_records'::regclass
+        AND conname='query_records_role_check'
+        AND pg_get_constraintdef(oid) LIKE '%statistical%'
+    ) THEN
+        ALTER TABLE verity.query_records DROP CONSTRAINT IF EXISTS query_records_role_check;
+        ALTER TABLE verity.query_records ADD CONSTRAINT query_records_role_check
+            CHECK (role IN ('primary', 'rederived', 'statistical'));
+    END IF;
+END $$;
+
 CREATE TABLE IF NOT EXISTS verity.claim_reviews (
     run_id UUID PRIMARY KEY REFERENCES verity.runs(id),
     primary_query_id UUID NOT NULL REFERENCES verity.query_records(id),
@@ -50,6 +62,8 @@ CREATE TABLE IF NOT EXISTS verity.claims (
     UNIQUE (id, run_id),
     UNIQUE (run_id, position)
 );
+
+ALTER TABLE verity.claim_reviews ADD COLUMN IF NOT EXISTS routing JSONB NOT NULL DEFAULT '[]';
 
 CREATE TABLE IF NOT EXISTS verity.verdicts (
     claim_id UUID PRIMARY KEY,

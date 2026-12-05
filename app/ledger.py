@@ -198,6 +198,7 @@ class Ledger:
                     ).fetchone()
         except psycopg.Error:
             raise LedgerError("Claim review could not be read") from None
+        row["routes"] = row.pop("routing")
         return ClaimReview(
             **row,
             claims=analysis.claims,
@@ -205,6 +206,9 @@ class Ledger:
             rederived=next(
                 (query for query in analysis.queries if query.role == "rederived"), None
             ),
+            statistical_queries=[
+                query for query in analysis.queries if query.role == "statistical"
+            ],
         )
 
     def save_review(self, review) -> None:
@@ -241,8 +245,11 @@ class Ledger:
                     or by_id[review.primary_query_id][1] != "primary"
                 ):
                     raise LedgerError("Primary query does not belong to this run")
+                evidence_queries = [*review.statistical_queries]
                 if review.rederived is not None:
-                    query = QueryRecord.model_validate(review.rederived.model_dump())
+                    evidence_queries.insert(0, review.rederived)
+                for query in evidence_queries:
+                    query = QueryRecord.model_validate(query.model_dump())
                     self._insert_query(connection, query)
                     by_id[query.id] = (
                         query.id,
@@ -251,12 +258,26 @@ class Ledger:
                         query.result_rows,
                         query.error,
                     )
-                for claim, verdict in zip(review.claims, review.verdicts, strict=True):
+                for claim in review.claims:
                     for cell in claim.referenced_cells:
                         _, _, columns, rows, _ = by_id[claim.linked_query]
                         if cell.row_index >= len(rows) or cell.column_index >= len(columns):
                             raise LedgerError("Claim references an unavailable cell")
-                    for reference in verdict.evidence_refs:
+                traced_verdicts = [
+                    verdict
+                    for route in review.routes
+                    for verdict in (route.mechanical, route.judge)
+                    if verdict is not None
+                ]
+                records_to_check = [*review.verdicts, *traced_verdicts]
+                records_to_check += [
+                    finding
+                    for route in review.routes
+                    for item in route.statistics
+                    for finding in item.findings
+                ]
+                for record in records_to_check:
+                    for reference in record.evidence_refs:
                         if reference.query_id not in by_id:
                             raise LedgerError("Verdict evidence belongs to another run")
                         _, _, columns, rows, error = by_id[reference.query_id]
@@ -265,11 +286,13 @@ class Ledger:
                             or reference.cell.column_index >= len(columns)
                         ):
                             raise LedgerError("Verdict references an unavailable cell")
-                        if verdict.status == "supported" and error:
+                        if getattr(record, "status", None) == "supported" and error:
                             raise LedgerError("Failed query evidence cannot support a verdict")
                 connection.execute(
                     """
-                    INSERT INTO verity.claim_reviews VALUES (%s,%s,%s,%s,%s,%s,%s)
+                    INSERT INTO verity.claim_reviews
+                    (run_id,primary_query_id,narrative_sha256,extraction_mode,status,assessment,error,routing)
+                    VALUES (%s,%s,%s,%s,%s,%s,%s,%s)
                 """,
                     (
                         review.run_id,
@@ -281,6 +304,7 @@ class Ledger:
                         if review.assessment is None
                         else Jsonb(review.assessment.model_dump(mode="json")),
                         review.error,
+                        Jsonb([route.model_dump(mode="json") for route in review.routes]),
                     ),
                 )
                 for position, (claim, verdict) in enumerate(
@@ -303,9 +327,11 @@ class Ledger:
                 connection.execute(
                     "UPDATE verity.runs SET verification_status=%s WHERE id=%s",
                     (
-                        "mechanical_claims_checked"
-                        if review.status == "complete"
-                        else "claim_checks_failed",
+                        "claim_checks_failed"
+                        if review.status == "failed"
+                        else "routed_claims_checked"
+                        if review.routes
+                        else "mechanical_claims_checked",
                         review.run_id,
                     ),
                 )

@@ -1,11 +1,12 @@
 import asyncio
 import json
 import logging
+from contextlib import AsyncExitStack
 from functools import partial
 from uuid import UUID
 
 from app.agents.analyst import Analyst
-from app.config import get_settings
+from app.config import Settings, get_settings
 from app.datasets import DATASETS, get_dataset
 from app.ledger import Ledger, LedgerError
 from app.logging import configure_logging, run_context
@@ -25,8 +26,11 @@ def add_commands(parser) -> None:
     analyze.add_argument(
         "--claims", action="store_true", help="Extract and save mechanical verdicts"
     )
+    analyze.add_argument("--verify", action="store_true", help="Run claim checks and tier routing")
     show = commands.add_parser("show-run", help="Load a saved analysis")
     show.add_argument("run_id", type=UUID)
+    review = commands.add_parser("show-review", help="Load a saved review with every tier trace")
+    review.add_argument("run_id", type=UUID)
     schema = commands.add_parser("schema", help="Inspect prompt-safe dataset metadata")
     schema.add_argument("--dataset", choices=sorted(DATASETS), required=True)
     commands.add_parser("init-state", help="Create run/query tables as the state writer")
@@ -34,17 +38,35 @@ def add_commands(parser) -> None:
 
 async def _analyze(args, settings, ledger, inspector, executor):
     from app.agents.extractor import ClaimExtractor
+    from app.agents.judge import JudgeConfigurationError, LLMJudge
     from app.agents.rederive import Rederiver
     from app.claims.service import ClaimReviewer
+    from app.verify.router import StatisticsRunner, TierRouter
     from app.verify.tier1 import Tier1Verifier
+
+    if args.verify:
+        args.claims = True
+    judge_factory = None
 
     if args.fixture_case:
         from bench.phase2_cases import CASE_BY_ID, fixture_provider
 
-        if args.fixture_case == "claim_ledger_demo" and args.claims and args.question is None:
+        if (
+            args.fixture_case in ("claim_ledger_demo", "tiered_ledger_demo")
+            and args.claims
+            and args.question is None
+        ):
             from bench.claim_cases import demo_case
             from bench.claim_cases import fixture_provider as claim_provider
 
+            if args.fixture_case == "tiered_ledger_demo":
+                if not args.verify:
+                    raise ValueError("The tiered fixture requires --verify")
+                from bench.phase5_cases import demo_case, judge_provider
+
+                judge_factory = partial(judge_provider, settings)
+            elif args.verify:
+                raise ValueError("Use tiered_ledger_demo for routed fixture verification")
             case, extraction = demo_case()
             provider_factory = partial(claim_provider, settings, case=case, extraction=extraction)
         elif args.fixture_case in CASE_BY_ID and not args.claims and args.question is None:
@@ -59,8 +81,23 @@ async def _analyze(args, settings, ledger, inspector, executor):
         if not args.question:
             raise ValueError("Live analysis requires --question")
         provider_factory = partial(ChatCompletionProvider, settings)
+        if args.verify:
+            if settings.judge_model_name is None:
+                raise JudgeConfigurationError()
+            judge_settings = Settings(
+                **(settings.model_dump() | {"model_name": settings.judge_model_name})
+            )
+            judge_factory = partial(ChatCompletionProvider, judge_settings)
         question, dataset_id, mode = args.question, args.dataset or "synthetic_ecommerce", "live"
-    async with provider_factory() as provider:
+    async with AsyncExitStack() as stack:
+        provider = await stack.enter_async_context(provider_factory())
+        router = None
+        if args.verify:
+            judge_provider = await stack.enter_async_context(judge_factory())
+            router = TierRouter(
+                LLMJudge(judge_provider, analyst_model=provider.model_name),
+                StatisticsRunner(executor),
+            )
         analyst = Analyst(provider, inspector, executor, ledger, provider_mode=mode)
         result = await analyst.analyze(question, dataset_id)
         if args.claims and result.run.status == "completed":
@@ -71,6 +108,7 @@ async def _analyze(args, settings, ledger, inspector, executor):
                     inspector,
                     ledger,
                     mode=mode,
+                    router=router,
                 ).review(result.run.id)
         return result
 
@@ -107,8 +145,12 @@ def run_command(args) -> int:
             if args.command == "init-state":
                 print(json.dumps({"state_initialized": True}))
                 return 0
-            if args.command == "show-run":
-                result = ledger.get(args.run_id)
+            if args.command in ("show-run", "show-review"):
+                result = (
+                    ledger.get(args.run_id)
+                    if args.command == "show-run"
+                    else ledger.get_review(args.run_id)
+                )
                 if result is None:
                     print(json.dumps({"error": "run_not_found"}))
                     return 1
@@ -125,6 +167,8 @@ def run_command(args) -> int:
                     )
                 )
             print(result.model_dump_json(indent=2))
+            if args.command == "show-review":
+                return 0
             return (
                 0
                 if result.run.status == "completed"

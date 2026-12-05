@@ -17,11 +17,17 @@ def _unit(node, dataset):
     if isinstance(node, exp.Alias):
         return _unit(node.this, dataset)
     if isinstance(
-        node, (exp.Paren, exp.Round, exp.Cast, exp.Filter, exp.Sum, exp.Avg, exp.Min, exp.Max)
+        node,
+        (exp.Paren, exp.Neg, exp.Round, exp.Cast, exp.Filter, exp.Sum, exp.Avg, exp.Min, exp.Max),
     ):
         return _unit(node.this, dataset)
     if isinstance(node, exp.Count):
         return "count"
+    if isinstance(node, exp.Case):
+        branches = [item.args.get("true") for item in node.args.get("ifs", [])]
+        branches.append(node.args.get("default"))
+        units = {_unit(branch, dataset) for branch in branches}
+        return units.pop() if len(units) == 1 and None not in units else None
     if isinstance(node, exp.Coalesce):
         unit = _unit(node.this, dataset)
         return unit if all(_unit(item, dataset) == unit for item in node.expressions) else None

@@ -3,9 +3,10 @@ from uuid import UUID
 
 from pydantic import Field, model_validator
 
-from app.claims.text import CAUSAL
+from app.claims.text import CAUSAL, mentions
 from app.models import Claim, Contract, QueryRecord, Verdict
 from app.verify.models import Tier1Assessment
+from app.verify.routing_models import ClaimRoute
 
 
 class ClaimReview(Contract):
@@ -18,6 +19,8 @@ class ClaimReview(Contract):
     verdicts: list[Verdict] = Field(min_length=1)
     assessment: Tier1Assessment | None = None
     rederived: QueryRecord | None = None
+    routes: list[ClaimRoute] = Field(default_factory=list)
+    statistical_queries: list[QueryRecord] = Field(default_factory=list)
     error: str | None = None
 
     @model_validator(mode="after")
@@ -26,7 +29,28 @@ class ClaimReview(Contract):
         if len(set(ids)) != len(ids) or {v.claim_id for v in self.verdicts} != set(ids):
             raise ValueError("Every claim requires a verdict and unique identity")
         if len(self.verdicts) != len(self.claims):
-            raise ValueError("Mechanical reviews require exactly one verdict per claim")
+            raise ValueError("Reviews require exactly one final verdict per claim")
+        if self.routes and (
+            [route.claim_id for route in self.routes] != ids
+            or [route.final for route in self.routes] != self.verdicts
+        ):
+            raise ValueError("Routing traces must align with every claim and final verdict")
+        if not self.routes and any(verdict.tier != 1 for verdict in self.verdicts):
+            raise ValueError("Later-tier verdicts require routing traces")
+        if any(
+            query.run_id != self.run_id or query.role != "statistical"
+            for query in self.statistical_queries
+        ):
+            raise ValueError("Statistical queries must belong to the reviewed run")
+        statistical_ids = {query.id for query in self.statistical_queries}
+        if len(statistical_ids) != len(self.statistical_queries):
+            raise ValueError("Statistical query identities must be unique")
+        if any(
+            not set(item.query_ids) <= statistical_ids
+            for route in self.routes
+            for item in route.statistics
+        ):
+            raise ValueError("Statistical assessments need their saved evidence queries")
         if any(
             claim.run_id != self.run_id or claim.linked_query != self.primary_query_id
             for claim in self.claims
@@ -54,17 +78,33 @@ class ClaimReview(Contract):
             } | {(label.cell.row_index, label.cell.column_index) for label in claim.labels}
             if cited != bindings:
                 raise ValueError("Claim cell references must match their text bindings")
-            if verdict.claim_id != claim.id or verdict.tier != 1:
-                raise ValueError("Mechanical verdicts must align with their claims and tier")
+            if verdict.claim_id != claim.id:
+                raise ValueError("Verdicts must align with their claims")
             if verdict.status == "supported" and (
-                claim.type not in ("numeric", "comparison", "trend")
-                or not claim.assertions
-                or not cited
+                claim.type == "causal"
                 or CAUSAL.search(claim.text)
                 or self.assessment is None
                 or self.assessment.decision != "pass"
             ):
-                raise ValueError("Supported numeric evidence requires passing query checks")
+                raise ValueError(
+                    "Supported evidence requires passing query checks and noncausal text"
+                )
+            if (
+                verdict.status == "supported"
+                and verdict.tier == 1
+                and (
+                    claim.type not in ("numeric", "comparison", "trend")
+                    or not claim.assertions
+                    or not cited
+                )
+            ):
+                raise ValueError("Mechanical support requires numeric bindings")
+            if verdict.status == "supported" and verdict.tier in (2, 3):
+                route = next(route for route in self.routes if route.claim_id == claim.id)
+                if (
+                    claim.type != "other" or mentions(claim.text)
+                ) and route.mechanical.status != "supported":
+                    raise ValueError("Judging cannot bypass unresolved quantitative evidence")
             if verdict.status == "supported" and not cited.issubset(
                 {
                     (ref.cell.row_index, ref.cell.column_index)

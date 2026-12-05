@@ -22,7 +22,10 @@ zero alerts in 32 cases. Clean-query fixtures bring catch rate to 100%, which
 does not measure live LLM reasoning. Phase 4 adds structured claim extraction,
 numeric evidence checks, and atomic claim/verdict storage. Its 20-paragraph
 acceptance uses scripted model responses; live extraction accuracy remains deferred.
-Statistical/semantic verification and the UI are pending.
+Phase 5 adds statistical checks, a separate-model semantic judge, conditional
+tier routing, saved traces, and a per-tier benchmark. Acceptance uses scripted
+model responses and real PostgreSQL; live judge quality remains unmeasured.
+Retries, actions, reports, and the UI are pending.
 See [the progress checklist](docs/progress.md) for the review checkpoints.
 
 ## Local setup (PowerShell)
@@ -80,6 +83,7 @@ are cached for the process lifetime; restart after changing configuration.
 | `VERITY_MODEL_API_KEY` | Credential for the model provider | Unconfigured |
 | `VERITY_MODEL_BASE_URL` | OpenAI-compatible API base URL | `https://api.openai.com/v1` |
 | `VERITY_MODEL_NAME` | Model used by the configured provider | `gpt-4.1-mini` |
+| `VERITY_JUDGE_MODEL_NAME` | Different judge model for live `--verify` | Unconfigured |
 | `VERITY_MODEL_TIMEOUT_SECONDS` | Timeout per attempt, greater than 0 and at most 300 | `30` |
 | `VERITY_MODEL_MAX_ATTEMPTS` | Total attempts per call, from 1 to 5 | `3` |
 
@@ -161,6 +165,26 @@ a deliberately contradicted amount, and an unverifiable causal statement. Use
 `show-run` with its run UUID to reload the claims and evidence. Mechanical numeric
 support does not establish full sentence semantics. See [the claim guide](docs/claims.md)
 and [Phase 4 acceptance evidence](docs/phase4-validation.json) for scope and failure behavior.
+
+## Statistical checks
+
+Statistical checks use explicit count, observation, and period contracts and
+return risk assessments. The router runs configured checks when needed. See
+[the statistical-check guide](docs/statistical.md) for usage, thresholds, evidence
+requirements, and the PostgreSQL validation commands.
+
+## Tiered verification
+
+```powershell
+.\.venv\Scripts\python.exe -m app analyze --fixture-case tiered_ledger_demo --verify
+.\.venv\Scripts\python.exe -m app show-review REPLACE_WITH_RUN_UUID
+.\.venv\Scripts\python.exe -m bench.check_phase5
+```
+
+The [verification guide](docs/verification.md) covers isolation, routing, trusted
+statistical plans, abstention, and persistence. The [Phase 5 report](docs/phase5-benchmark.json)
+separates SQL faults, statistical risks, and scripted semantic contracts, with
+each tier's added value and control alerts. Live-model accuracy remains deferred.
 
 ## Checks
 

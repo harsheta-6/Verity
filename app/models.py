@@ -40,6 +40,7 @@ class RunStatus(StrEnum):
 class QueryRole(StrEnum):
     PRIMARY = "primary"
     REDERIVED = "rederived"
+    STATISTICAL = "statistical"
 
 
 class ClaimType(StrEnum):
@@ -303,9 +304,9 @@ class AnalysisResult(Contract):
     narrative: NarrativeDraft | None = None
     error: NonBlankText | None = None
     provider_mode: Literal["live", "fixture"]
-    verification_status: Literal["not_run", "mechanical_claims_checked", "claim_checks_failed"] = (
-        "not_run"
-    )
+    verification_status: Literal[
+        "not_run", "mechanical_claims_checked", "routed_claims_checked", "claim_checks_failed"
+    ] = "not_run"
     claims: list[Claim] = Field(default_factory=list)
     verdicts: list[Verdict] = Field(default_factory=list)
     claim_review_error: str | None = None
