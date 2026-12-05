@@ -77,7 +77,8 @@ Actions require at least one evidence claim UUID. Blocked actions require a
 reason. High-risk actions must supply an explicit approval state other than
 `not_required`; they should start `pending`. Gate eligibility and approval are
 separate: an allowed gate does not authorize dispatch without any required
-approval. Gate enforcement, approval transitions, and the outbox are Phase 7 work.
+approval. The [Phase 7 action layer](actions.md) enforces gates, versioned approval
+transitions and local outbox simulation.
 
 Correct benchmark baselines use `mutation_type="none"` and have no candidate.
 Faulty cases require a mutation type and changed candidate SQL. Expected labels
@@ -162,3 +163,17 @@ Success requires a matching completed routed review with supported claims and
 passing query checks. Feedback is bounded and marks any omitted diagnostics;
 source records are retained. See [the retry guide](retries.md) for persistence,
 cancellation and CLI semantics.
+
+## Action and outbox contracts
+
+`ActionRequest` names the kind, a registered destination, unique evidence claim IDs,
+optional schedule cadence and optional corrected-action provenance. It has no risk,
+gate or approval override. `ActionDraft` selects a constrained template and may
+supply a read-only follow-up SELECT; factual payload text comes from stored claims.
+
+`ActionRecord` combines the general `Action` with its request, `DraftAttempt`,
+optional `AdversarialAssessment`, `OutboxRecord` and ordered `ActionEvent` history.
+Hashes bind the payload and evidence. The event chain must match the outbox version
+and state; high-risk approval requires an explicit operator event. The store
+recomputes gates from saved source data rather than trusting client status fields.
+See [the action guide](actions.md) for lifecycle and simulation boundaries.

@@ -2,7 +2,8 @@
 
 Phase 5 adds an independent semantic judge, conditional routing, and saved traces
 for every claim. Statistical diagnostics remain risk checks, and causal claims
-remain unverifiable. [Phase 6](retries.md) adds verified retries; actions remain later work.
+remain unverifiable. [Phase 6](retries.md) adds verified retries;
+[Phase 7](actions.md) adds gated actions and local outbox simulation.
 
 ## Review a complete run
 

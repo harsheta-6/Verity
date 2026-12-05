@@ -66,7 +66,8 @@ the analyst rephrases an SQL `AVG` result as a generic value.
 Statistical plans remain trusted server configuration as described in
 [the verification guide](verification.md). Missing evidence is not invented to
 make a retry pass. Success reflects the configured verification policy; it does
-not prove answer completeness or real-model accuracy. No action gate is added.
+not prove answer completeness or real-model accuracy. The separate
+[Phase 7 action gate](actions.md) only releases actions from eligible evidence.
 
 ## Persistence and interruption
 

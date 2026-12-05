@@ -184,7 +184,7 @@ shared-wrong-result unit test preserves the comparator's known blind spot.
 
 At the Phase 3 checkpoint, implementation recorded query-level risk assessments
 only. Claim extraction and verdict persistence are added in Phase 4 below;
-retry feedback and action gating remain later work.
+retry feedback and action gating are added in Phases 6 and 7 below.
 
 Final validation: 313 tests passed with live PostgreSQL enabled, including 16
 PostgreSQL integration tests. Lint, formatting, and diff whitespace checks passed.
@@ -221,7 +221,7 @@ Integration checks cover atomic rollback of invalid cross-run references,
 stale narratives, provider-mode separation, missing verdicts, bad cells,
 provider failure, repeated-review behavior, and analytics-role denial on all
 three new tables. Supported records represent mechanical numeric evidence;
-statistical and semantic verification remain Phase 5 work. No action gate exists.
+statistical and semantic verification follow in Phase 5, with action gating in Phase 7.
 
 Final validation: 373 tests passed with live PostgreSQL enabled, including 28
 PostgreSQL integration tests. Lint, formatting, dependency, and diff whitespace
@@ -306,8 +306,46 @@ Lint, formatting, dependency and diff whitespace checks passed; no dependencies
 were added.
 
 Review [the retry guide](retries.md) and [the complete acceptance histories](phase6-validation.json).
-Phase 6 implementation and fixture acceptance are complete. Awaiting review before
-Phase 7. No files were staged, committed, or pushed by the implementation assistant.
+Phase 6 implementation and fixture acceptance are complete. The user requested
+continuation to Phase 7. No files were staged, committed, or pushed by the implementation assistant.
+
+## Phase 7: Action layer and simulated outbox
+
+- [x] Step 1: Structured action drafting from selected supported claims, with grounded payload text.
+- [x] Step 2: Server-assigned risk tiers and enforced evidence/re-derivation gates.
+- [x] Step 3: Snapshot-bound adversarial verification for high-risk proposals.
+- [x] Step 4: Private outbox, immutable payloads, versioned approvals and ordered events.
+
+Action kinds cover internal notes, alerts, tickets and read-only scheduled query
+drafts. Registered destinations determine scope and financial impact. Model output
+cannot lower risk, override verdicts, drop requested unsupported evidence, approve
+an action or add factual prose. Failed/foreign/causal/unsupported evidence blocks
+release; medium/high risk additionally requires agreeing independent re-derivation.
+
+High-risk clearance requires complete adversarial claim coverage, valid citations,
+no concerns and sufficient policy confidence. It binds the source and payload but
+still waits for explicit operator approval. Stale versions and competing decisions
+cannot both apply. Rejection is terminal; simulation is idempotent and performs
+no external delivery or scheduled SQL execution.
+
+Acceptance preserves the blocked action from a contradicted attempt, then releases
+a new medium-risk action from corrected evidence with a checked supersedes link.
+The report records high-risk pending/approved/simulated snapshots, rejection,
+scheduled drafts and adversarial blocking. Duplicate proposals produce one persisted
+outbox item; payload tampering and changed source evidence cannot be released.
+
+Final validation: 568 tests passed, including 69 PostgreSQL integration tests.
+Checks cover all risk tiers, privacy/ACLs, draft/adversary schema boundaries,
+concurrent proposals and approvals, explicit operator events, payload integrity,
+foreign evidence, mode separation, rollback and CLI reload. Lint, formatting,
+dependency and diff whitespace checks passed; no dependencies were added.
+
+Review [the action/operator guide](actions.md) and [acceptance evidence](phase7-validation.json).
+All effects are local simulations. Fixture approvals are test-only; the CLI assumes
+a trusted local operator and does not authenticate remote identities. Live model
+and adversarial reasoning quality remain deferred. Phase 7 implementation and
+fixture acceptance are complete. Awaiting review before Phase 8.
+No files were staged, committed, or pushed by the implementation assistant.
 
 ## Remaining phases
 
@@ -317,7 +355,7 @@ Phase 7. No files were staged, committed, or pushed by the implementation assist
 - [x] Phase 4: Claim extraction, numeric matching, and claim/verdict ledger (fixture acceptance).
 - [x] Phase 5: Statistical checks, independent LLM judge, and tier routing (fixture acceptance).
 - [x] Phase 6: Retry loop with every attempt recorded (fixture acceptance).
-- [ ] Phase 7: Action drafting, risk gates, adversarial checks, outbox, and approvals.
+- [x] Phase 7: Action drafting, risk gates, adversarial checks, outbox, and approvals (simulation).
 - [ ] Phase 8: Reports, stable URLs, and claim evidence pages.
 - [ ] Phase 9: API, progress streaming, and UI.
 - [ ] Phase 10: Hardening, deployment, and seeded demo.

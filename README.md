@@ -26,7 +26,8 @@ Phase 5 adds statistical checks, a separate-model semantic judge, conditional
 tier routing, saved traces, and a per-tier benchmark. Acceptance uses scripted
 model responses and real PostgreSQL; live judge quality remains unmeasured.
 Phase 6 adds bounded verified retries with separate runs and saved feedback for
-every attempt. Actions, reports, and the UI are pending.
+every attempt. Phase 7 adds action drafting, enforced risk gates, adversarial
+checks, an approval state machine and a simulated outbox. Reports and the UI are pending.
 See [the progress checklist](docs/progress.md) for the review checkpoints.
 
 ## Local setup (PowerShell)
@@ -85,6 +86,7 @@ are cached for the process lifetime; restart after changing configuration.
 | `VERITY_MODEL_BASE_URL` | OpenAI-compatible API base URL | `https://api.openai.com/v1` |
 | `VERITY_MODEL_NAME` | Model used by the configured provider | `gpt-4.1-mini` |
 | `VERITY_JUDGE_MODEL_NAME` | Different judge model for live `--verify` | Unconfigured |
+| `VERITY_ACTION_ADVERSARY_MODEL_NAME` | Adversarial model for high-risk live action proposals | Unconfigured |
 | `VERITY_MODEL_TIMEOUT_SECONDS` | Timeout per attempt, greater than 0 and at most 300 | `30` |
 | `VERITY_MODEL_MAX_ATTEMPTS` | Total attempts per call, from 1 to 5 | `3` |
 
@@ -199,6 +201,18 @@ The seeded missing-filter case is caught and corrected while both attempts remai
 in the ledger. The loop allows at most two retries and never turns exhaustion into
 support. See [the retry guide](docs/retries.md) and [acceptance evidence](docs/phase6-validation.json)
 for stop conditions, feedback isolation, interruption behavior, and fixture limits.
+
+## Action gate and outbox
+
+```powershell
+.\.venv\Scripts\python.exe -m bench.check_phase7
+.\.venv\Scripts\python.exe -m app show-action REPLACE_WITH_ACTION_UUID
+```
+
+Actions remain local simulations. Contradicted or unverifiable evidence blocks
+release; high-risk drafts require adversarial clearance and explicit approval.
+See [the action guide](docs/actions.md) and [acceptance evidence](docs/phase7-validation.json)
+for drafting, risk rules, versioned decisions and outbox inspection.
 
 ## Checks
 

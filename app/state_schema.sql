@@ -91,3 +91,31 @@ CREATE TABLE IF NOT EXISTS verity.retry_attempts (
     input_feedback JSONB,
     PRIMARY KEY (session_id, attempt_index)
 );
+
+CREATE TABLE IF NOT EXISTS verity.actions (
+    id UUID PRIMARY KEY,
+    run_id UUID NOT NULL REFERENCES verity.runs(id),
+    proposal_key TEXT NOT NULL UNIQUE,
+    request JSONB NOT NULL,
+    record JSONB NOT NULL,
+    draft_attempt JSONB NOT NULL,
+    adversarial JSONB,
+    evidence_sha256 TEXT NOT NULL,
+    payload_sha256 TEXT NOT NULL,
+    provider_mode TEXT NOT NULL CHECK (provider_mode IN ('fixture','live')),
+    created_at TIMESTAMPTZ NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS verity.outbox (
+    action_id UUID PRIMARY KEY REFERENCES verity.actions(id),
+    state TEXT NOT NULL CHECK (state IN ('blocked','awaiting_approval','ready','simulated','rejected')),
+    version INTEGER NOT NULL CHECK (version >= 0),
+    updated_at TIMESTAMPTZ NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS verity.action_events (
+    action_id UUID NOT NULL REFERENCES verity.actions(id),
+    event_index INTEGER NOT NULL CHECK (event_index >= 0),
+    record JSONB NOT NULL,
+    PRIMARY KEY (action_id, event_index)
+);

@@ -42,6 +42,9 @@ def add_commands(parser) -> None:
     schema = commands.add_parser("schema", help="Inspect prompt-safe dataset metadata")
     schema.add_argument("--dataset", choices=sorted(DATASETS), required=True)
     commands.add_parser("init-state", help="Create run/query tables as the state writer")
+    from app.actions.cli import add_commands as add_action_commands
+
+    add_action_commands(commands)
 
 
 async def _analyze(args, settings, ledger, inspector, executor):
@@ -196,6 +199,11 @@ def run_command(args) -> int:
             if args.command == "init-state":
                 print(json.dumps({"state_initialized": True}))
                 return 0
+            from app.actions.cli import COMMANDS
+            from app.actions.cli import run_command as run_action_command
+
+            if args.command in COMMANDS:
+                return run_action_command(args, settings, ledger)
             if args.command == "show-session":
                 from app.retry.ledger import RetryLedger
 

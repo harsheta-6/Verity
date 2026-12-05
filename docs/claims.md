@@ -3,7 +3,8 @@
 Phase 4 adds optional mechanical claim reviews to completed analyses. Every
 extracted claim receives one verdict and retains its narrative span and query
 references. Statistical and semantic checks are available through the optional
-[Phase 5 router](verification.md); retries and actions remain later work.
+[Phase 5 router](verification.md), [verified retries](retries.md), and the separate
+[action gate](actions.md).
 `supported` in the mechanical workflow means that numeric bindings passed its
 checks; it does not establish the full meaning of an arbitrary sentence.
 
@@ -123,7 +124,8 @@ snapshot, so reload before retrying. No partial review is exposed.
 A successful mechanical review sets `verification_status=mechanical_claims_checked`,
 even when some claims are contradicted or unverifiable. This status records review
 completion, not overall approval. The CLI returns nonzero for extraction failures;
-mixed verdicts remain a successfully completed review. No action gate is implemented.
+mixed verdicts remain a successfully completed review. The separate
+[action gate](actions.md) checks eligibility before any simulated release.
 
 ## Acceptance evidence and limits
 
