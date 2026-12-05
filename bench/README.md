@@ -86,3 +86,12 @@ local generator check. Full acceptance uses the real PostgreSQL connection:
 `check_phase1.py` checks the truths, public import provenance, write denial,
 role isolation, and timeout. The saved [report](../docs/phase1-validation.json)
 records actual PostgreSQL results.
+
+## Tier 1 mutation benchmark
+
+`python -m bench.run` executes the 32 questions in `references.py`, checks their
+independent ground truth, and runs AST mutations from `mutations.py`. It reports
+real static catch/false-positive measurements separately from comparison against
+prewritten clean re-derivation fixtures. See [the Tier 1 guide](../docs/tier1.md).
+No live model call is used. The benchmark preserves all unchanged-result
+mutations and lists their alerts instead of counting them as caught faulty answers.

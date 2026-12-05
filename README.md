@@ -15,7 +15,11 @@ analytics login with a statement timeout. Phase 2 adds schema introspection,
 guarded SELECT execution, an analyst workflow, and persistent runs/queries.
 Its ten-question acceptance uses scripted model fixtures and real PostgreSQL;
 live model validation is deferred. All narratives remain unverified drafts.
-The verifier pipeline and UI are pending.
+Phase 3 adds Tier 1 query checks and a 32-question mutation benchmark. Model-free
+checks catch 54/68 answer-changing faults (79.41%) on this corpus. They raise
+three alerts on 45 correct-outcome controls (6.67%); clean references alone have
+zero alerts in 32 cases. Clean-query fixtures bring catch rate to 100%, which
+does not measure live LLM reasoning. Claim verification and the UI are pending.
 See [the progress checklist](docs/progress.md) for the review checkpoints.
 
 ## Local setup (PowerShell)
@@ -129,6 +133,18 @@ The first command saves SQL, actual results, and an unverified narrative. Use
 all ten fixture questions and thirteen unsafe SQL scenarios. See
 [the analyst/executor guide](docs/analysis.md) for all CLI commands, the live-model
 path, supported SQL, result limits, and persistence behavior.
+
+## Tier 1 benchmark
+
+```powershell
+.\.venv\Scripts\python.exe -m bench.run
+```
+
+This runs 32 clean references and 81 SQL mutations against real PostgreSQL,
+separating answer-changing faults from unchanged-result controls. Review
+[the Tier 1 guide](docs/tier1.md) and [full benchmark evidence](docs/tier1-benchmark.json)
+for component/per-mutation metrics, known misses, and the fixture-only re-derivation
+scope. The Phase 2 analyst still returns unverified drafts.
 
 ## Checks
 

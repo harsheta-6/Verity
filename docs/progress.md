@@ -155,14 +155,49 @@ PostgreSQL integration tests. Lint, formatting, and dependency checks passed.
 
 Review [the analysis guide](analysis.md) and [acceptance report](phase2-validation.json).
 Phase 2 implementation and fixture acceptance are complete. Live model validation
-remains deferred by user choice. Awaiting review before Phase 3; no files staged,
-committed, or pushed by the implementation assistant.
+remains deferred by user choice. The user requested continuation to Phase 3;
+no files were staged, committed, or pushed by the implementation assistant.
+
+## Phase 3: Tier 1 verifiers and mutation benchmark
+
+- [x] Step 1: Schema-aware SQL lints for fan-out, duplicated entity counts,
+  timestamp bounds, and nullable aggregates, with known-bad and safe controls.
+- [x] Step 2: Result sanity checks, explicit metric units and live population bounds.
+- [x] Step 3: Question/schema-only re-deriver and Decimal-safe result comparison.
+- [x] Step 4: 32 reference questions with independent ground truth and six mutation families.
+- [x] Step 5: PostgreSQL benchmark with overall/component/per-family catch and false-positive rates.
+
+The benchmark executes 113 cases: 32 clean controls and 81 mutations. It verifies
+that 68 mutations change the answer and records 13 unchanged-result controls.
+Invalid/failed/truncated mutation executions abort rather than count as catches.
+
+Measured model-free catch rate is 54/68 (79.41%), up from 22/68 (32.35%) for SQL
+lint plus result sanity alone. Additional checks use explicit completed-status,
+distinct-customer and ISO-month requirements from the question, without expected
+answers. There are zero alerts on 32 clean controls, and three alerts on 45
+correct-outcome controls when unchanged-result mutations are included (6.67%).
+
+Known-correct clean-query fixtures bring catch rate to 68/68 and retain the same
+three outcome-control alerts. That figure tests pipeline comparison, not live
+LLM reasoning. Live model validation remains deferred as requested. A deliberate
+shared-wrong-result unit test preserves the comparator's known blind spot.
+
+Implementation records query-level risk assessments only. Claim extraction,
+claim ledger verdicts, retry feedback, and action gating remain later work.
+The Phase 2 analyst still returns unverified drafts.
+
+Final validation: 313 tests passed with live PostgreSQL enabled, including 16
+PostgreSQL integration tests. Lint, formatting, and diff whitespace checks passed.
+
+Review [the Tier 1 guide](tier1.md) and [complete benchmark evidence](tier1-benchmark.json).
+Phase 3 implementation and fixture-assisted benchmark are ready for review before
+Phase 4. No changes have been staged, committed, or pushed by the implementation assistant.
 
 ## Remaining phases
 
 - [x] Phase 1: Synthetic data, planted truths, public dataset, and read-only database role.
 - [x] Phase 2: Analyst agent, sandboxed executor, and run/query persistence (fixture acceptance).
-- [ ] Phase 3: Tier 1 verifiers and mutation benchmark with measured results.
+- [x] Phase 3: Tier 1 verifiers and measured benchmark (live-model reasoning deferred).
 - [ ] Phase 4: Claim extraction, numeric matching, and claim/verdict ledger.
 - [ ] Phase 5: Statistical checks, independent LLM judge, and tier routing.
 - [ ] Phase 6: Retry loop with every attempt recorded.
