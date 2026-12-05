@@ -1,5 +1,3 @@
-"""Capped SELECT execution with transaction-level read-only and timeout limits."""
-
 import json
 import logging
 import math

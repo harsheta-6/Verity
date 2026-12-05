@@ -1,5 +1,3 @@
-"""Question contracts derive requirements from wording, never expected values."""
-
 from app.schema import ColumnSchema, SchemaDescription, TableSchema
 from app.verify.intent import check_question_contract
 

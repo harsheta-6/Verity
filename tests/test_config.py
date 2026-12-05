@@ -1,5 +1,3 @@
-"""Configuration boundaries: precedence, invalid input, and secret handling."""
-
 import pytest
 from pydantic import ValidationError
 

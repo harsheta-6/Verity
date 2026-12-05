@@ -1,5 +1,3 @@
-"""Structural SQL mutations; execution determines whether each changed an answer."""
-
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 
@@ -24,8 +22,7 @@ def _terms(node):
 def mutate(sql: str) -> tuple[Mutation, ...]:
     original = sqlglot.parse_one(sql, read="postgres")
     result = []
-    # One filter mutation per reference. Only a SELECT's WHERE is touched;
-    # FILTER(WHERE ...) has a different AST parent and remains syntactically valid.
+    # Mutate SELECT's WHERE, preserving aggregate FILTER clauses.
     tree = original.copy()
     for select in tree.find_all(exp.Select):
         where = select.args.get("where")

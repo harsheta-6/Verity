@@ -1,5 +1,3 @@
-"""Exercise the ledger contracts with a linked analysis and malformed records."""
-
 import json
 from datetime import datetime
 from decimal import Decimal

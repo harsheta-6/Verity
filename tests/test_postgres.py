@@ -1,5 +1,3 @@
-"""Explicit opt-in integration tests against the actual provisioned database."""
-
 import psycopg
 import pytest
 
@@ -37,7 +35,6 @@ def test_reinitializing_preserves_counts_and_never_duplicates_imports(database_s
 
 
 def test_state_writer_can_write_state_but_analytics_cannot_read_it(database_settings):
-    # The read-only acceptance check already proves analytics cannot read state.
     with psycopg.connect(database_settings.database_url.get_secret_value()) as connection:
         with connection.transaction(force_rollback=True):
             connection.execute("""

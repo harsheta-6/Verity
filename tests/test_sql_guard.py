@@ -1,5 +1,3 @@
-"""Fail-closed SQL policy, including cases beyond a SELECT-prefix check."""
-
 import pytest
 from sqlglot import parse_one
 

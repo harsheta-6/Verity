@@ -1,5 +1,3 @@
-"""Keep entry-point logging configuration from affecting other tests."""
-
 import logging
 
 import pytest

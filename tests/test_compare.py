@@ -1,5 +1,3 @@
-"""Exact decimal semantics, tolerance, duplicate multiplicity, and abstention."""
-
 from decimal import Decimal
 from uuid import uuid4
 

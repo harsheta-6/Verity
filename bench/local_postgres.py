@@ -58,8 +58,7 @@ def download() -> None:
 
 def _run(binaries: Path, name: str, *args: str, check: bool = True) -> subprocess.CompletedProcess:
     flags = subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0
-    # A server child can inherit pipe handles after pg_ctl exits on Windows.
-    # A file avoids blocking communicate() waiting for the long-lived child.
+    # A log file avoids blocking on pipe handles inherited by the Windows server.
     _, local, _ = local_paths()
     with (local / f"tool-{uuid4()}.log").open("w+", encoding="utf-8") as output:
         result = subprocess.run(

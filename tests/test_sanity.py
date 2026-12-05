@@ -1,5 +1,3 @@
-"""Explicit units and population bounds, without classifying money as a count."""
-
 from uuid import uuid4
 
 import pytest

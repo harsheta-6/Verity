@@ -1,5 +1,3 @@
-"""Structured extraction with verbatim-span and whole-narrative coverage checks."""
-
 import json
 import re
 

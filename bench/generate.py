@@ -1,9 +1,3 @@
-"""Seeded e-commerce data with exact planted signals, exported as loadable SQL.
-
-Run: python -m bench.generate --output data/generated/synthetic.sql
-No database connection is opened, and existing output files are never replaced.
-"""
-
 import argparse
 import calendar
 import json
@@ -23,9 +17,7 @@ REGIONS = (
     ("East", "America/New_York"),
     ("West", "America/Los_Angeles"),
 )
-# Fixed business targets, independent of the seed used for individual baskets.
-# Rows are Jan-Jun 2025; columns follow REGIONS. Revenue is completed order value
-# after line discounts, before refunds, excluding pending/cancelled orders.
+# Jan–Jun completed revenue after discounts, before refunds; columns follow REGIONS.
 MONTHLY_REGION_REVENUE_CENTS = (
     (2_400_000, 1_800_000, 2_000_000, 2_000_000),
     (2_520_000, 1_890_000, 2_100_000, 2_100_000),

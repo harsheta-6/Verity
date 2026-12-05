@@ -1,5 +1,3 @@
-"""Phase 0 acceptance check with explicit offline-fixture and live modes."""
-
 import json
 
 import httpx
@@ -16,7 +14,6 @@ class ProviderProbe(Contract):
 
 
 def _offline_response(request: httpx.Request) -> httpx.Response:
-    """Fixtures exercise the real HTTP adapter and validation, without a model."""
     body = json.loads(request.content)
     content = "Verity provider foundation is ready."
     if "response_format" in body:
@@ -38,8 +35,6 @@ async def _probe(provider: ModelProvider) -> dict:
 async def run_provider_demo(settings: Settings, *, live: bool = False) -> dict:
     transport = None
     if not live:
-        # Override any local credentials and endpoint. MockTransport cannot send
-        # network requests, so this mode cannot accidentally incur model charges.
         settings = Settings(
             **(
                 settings.model_dump()

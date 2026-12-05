@@ -1,5 +1,3 @@
-"""Fetch and parse the complete UCI Bank Marketing bank-full.csv dataset."""
-
 import argparse
 import csv
 import hashlib

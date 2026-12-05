@@ -1,5 +1,3 @@
-"""The SQL guard runs before any connection and result normalization is exact."""
-
 from datetime import UTC, datetime
 from decimal import Decimal
 from uuid import uuid4

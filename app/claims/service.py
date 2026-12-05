@@ -1,5 +1,3 @@
-"""Complete, fail-closed mechanical claim reviews of saved analyses."""
-
 import asyncio
 import logging
 from hashlib import sha256
@@ -20,12 +18,10 @@ class ClaimReviewer:
     def __init__(
         self, extractor: ClaimExtractor, verifier, inspector, ledger: Ledger, *, mode: str
     ) -> None:
-        self.extractor, self.verifier, self.inspector, self.ledger = (
-            extractor,
-            verifier,
-            inspector,
-            ledger,
-        )
+        self.extractor = extractor
+        self.verifier = verifier
+        self.inspector = inspector
+        self.ledger = ledger
         self.mode = mode
 
     async def review(self, run_id):

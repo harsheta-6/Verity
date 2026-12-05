@@ -1,5 +1,3 @@
-"""Mechanical query assessment; this does not create claim-level verdicts."""
-
 from app.agents.rederive import Rederiver
 from app.datasets import Dataset
 from app.models import QueryRecord

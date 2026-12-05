@@ -1,5 +1,3 @@
-"""Independent PostgreSQL checks for the planted synthetic dataset truths."""
-
 from dataclasses import dataclass
 
 

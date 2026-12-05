@@ -1,5 +1,3 @@
-"""Result-shape checks and explicit metric bounds, without guessing units."""
-
 from app.models import QueryRecord
 from app.verify.compare import decimal_value
 from app.verify.models import Finding, ResultRule

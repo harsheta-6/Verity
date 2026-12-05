@@ -1,5 +1,3 @@
-"""Benchmark construction and scoring do not assume changed SQL means faulty data."""
-
 from sqlglot import exp, parse_one
 
 from app.datasets import get_dataset

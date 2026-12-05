@@ -1,5 +1,3 @@
-"""Independent query context: question and schema only, never analyst output."""
-
 import asyncio
 import json
 from uuid import UUID

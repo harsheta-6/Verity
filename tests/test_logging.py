@@ -1,5 +1,3 @@
-"""Run attribution, concurrent isolation, and safe JSON log output."""
-
 import asyncio
 import io
 import json

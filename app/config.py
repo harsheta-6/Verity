@@ -1,5 +1,3 @@
-"""Validated configuration loaded explicitly, never as an import side effect."""
-
 from functools import lru_cache
 from typing import Literal
 
@@ -10,12 +8,7 @@ _postgres_dsn = TypeAdapter(PostgresDsn)
 
 
 class Settings(BaseSettings):
-    """Load VERITY_* environment variables and a .env in the working directory.
-
-    Credentials stay masked in model representations and JSON. Consumers must
-    explicitly call get_secret_value() when connecting to a database or provider.
-    Database credentials are optional until the database is provisioned in Phase 1.
-    """
+    """Load VERITY_* variables and the local .env, keeping credentials masked."""
 
     model_config = SettingsConfigDict(
         env_prefix="VERITY_",

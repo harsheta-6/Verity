@@ -1,5 +1,3 @@
-"""Independent-context boundary and honest abstention on provider failures."""
-
 import asyncio
 import json
 from uuid import uuid4

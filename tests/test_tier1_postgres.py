@@ -1,5 +1,3 @@
-"""Real PostgreSQL benchmark and semantic validation of generated mutations."""
-
 import asyncio
 from uuid import uuid4
 

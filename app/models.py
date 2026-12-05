@@ -1,9 +1,3 @@
-"""Shared data contracts for Verity's analysis and verification pipeline.
-
-These models validate record structure. Database foreign keys, SQL safety, and
-verification/action policies are enforced by their respective services.
-"""
-
 from datetime import UTC, datetime
 from enum import IntEnum, StrEnum
 from typing import Annotated, Literal, Self
@@ -25,8 +19,7 @@ from pydantic import (
 
 NonBlankText = Annotated[str, StringConstraints(min_length=1, pattern=r"\S")]
 NonNegativeInt = Annotated[int, Field(strict=True, ge=0)]
-# Preserve bool/int/float distinctions. Normalize dates and exact decimals to
-# strings at the executor boundary rather than silently converting precision.
+# Preserve scalar types; encode exact decimals and dates as strings.
 ResultCell = str | StrictInt | StrictFloat | StrictBool | None
 MAX_RESULT_ROWS = 1_000
 
@@ -119,11 +112,7 @@ class Run(Contract):
 
 
 class QueryRecord(Contract):
-    """A query attempt, including its capped result or execution error.
-
-    row_count is the number of rows observed by the executor, not necessarily
-    the database's full result size. On truncation it is a lower bound.
-    """
+    """row_count is observed rows; truncated results give only a lower bound."""
 
     id: UUID = Field(default_factory=uuid4)
     run_id: UUID
@@ -168,7 +157,7 @@ class QueryRecord(Contract):
 
 
 class CellReference(Contract):
-    """Zero-based positions in the linked query's stored result, not database row IDs."""
+    """Zero-based row/column positions in the linked query's stored result."""
 
     row_index: NonNegativeInt
     column_index: NonNegativeInt
@@ -278,8 +267,6 @@ class Action(Contract):
 
 
 class BenchmarkCase(Contract):
-    """A reference query and optional faulty candidate, before or after evaluation."""
-
     id: UUID = Field(default_factory=uuid4)
     base_query: NonBlankText
     candidate_query: NonBlankText | None = None

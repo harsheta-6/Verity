@@ -1,5 +1,3 @@
-"""Provider behavior through HTTP transport, without network calls or real keys."""
-
 import asyncio
 import json
 from datetime import UTC, datetime, timedelta

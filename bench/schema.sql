@@ -1,5 +1,4 @@
--- Table definitions shared by the PostgreSQL seed and local SQLite checks.
--- The PostgreSQL export creates and selects analytics_synthetic before these run.
+-- Shared PostgreSQL/SQLite DDL; the PostgreSQL caller selects analytics_synthetic.
 -- Monetary amounts are USD integer cents; all timestamps are generated in UTC.
 
 CREATE TABLE regions (
@@ -60,7 +59,6 @@ CREATE TABLE refunds (
     refunded_at TIMESTAMPTZ NOT NULL,
     amount_cents BIGINT NOT NULL CHECK (amount_cents > 0),
     reason TEXT,
-    -- A refund's item must belong to the same order, not just any valid item.
     FOREIGN KEY (order_item_id, order_id) REFERENCES order_items(id, order_id)
 );
 

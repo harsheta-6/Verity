@@ -1,5 +1,3 @@
-"""Atomic claim snapshots, isolation, fallback coverage and CLI reload on PostgreSQL."""
-
 import asyncio
 import json
 from hashlib import sha256
@@ -180,7 +178,6 @@ def test_invalid_snapshots_are_rejected_without_partial_records(settings, corrup
     elif corruption == "causal_support":
         review.claims[0].type = ClaimType.CAUSAL
     else:
-        # All three structures share the binding, so contract validation still passes.
         review.claims[0].referenced_cells[0].row_index = 999
         review.claims[0].assertions[0].cells[0].row_index = 999
         review.verdicts[0].evidence_refs[0].cell.row_index = 999

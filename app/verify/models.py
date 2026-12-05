@@ -1,5 +1,3 @@
-"""Contracts for mechanical findings, comparisons, and Tier 1 assessments."""
-
 from decimal import Decimal
 from typing import Literal
 from uuid import UUID

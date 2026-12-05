@@ -1,9 +1,3 @@
-"""Independent SQL checks of planted signals and relational integrity.
-
-SQLite runs the shared DDL and exported inserts locally. These tests do not
-claim PostgreSQL loading, timestamp semantics, privileges, or role enforcement.
-"""
-
 import json
 import random
 import sqlite3
@@ -87,7 +81,6 @@ def test_pricing_error_is_limited_to_eight_june_west_earbud_units(database):
 
 
 def test_customer_inactivity_is_75_percent_versus_10_percent_control(database):
-    # Churn proxy: customers with a completed order in May, and none in June.
     rows = database.execute("""
         WITH may AS (
             SELECT DISTINCT c.id, c.cohort FROM customers c

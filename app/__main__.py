@@ -1,5 +1,3 @@
-"""Local configuration and Phase 0 provider acceptance commands."""
-
 import argparse
 import asyncio
 import json

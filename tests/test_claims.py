@@ -1,5 +1,3 @@
-"""Mechanical evidence and extraction contracts, using scripted provider outputs."""
-
 import asyncio
 from decimal import Decimal
 from uuid import uuid4

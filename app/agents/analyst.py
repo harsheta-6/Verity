@@ -1,5 +1,3 @@
-"""Question -> schema -> structured SQL -> sandbox -> unverified draft -> ledger."""
-
 import asyncio
 import json
 import logging
@@ -84,7 +82,6 @@ class Analyst:
                     preview = query.model_dump(mode="json")
                     preview["result_rows"] = query.result_rows[:50]
                     preview["narrative_preview"] = len(query.result_rows) > 50
-                    # Bound model context separately from the full persisted result.
                     if len(json.dumps(preview).encode("utf-8")) > 200_000:
                         raise SchemaError("Result preview is too large for narrative context")
                     narrative = await self.provider.structured(

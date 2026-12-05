@@ -1,5 +1,3 @@
-"""The complete Phase 0 acceptance path is runnable with no credentials."""
-
 import json
 
 from app.__main__ import main

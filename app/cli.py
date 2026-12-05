@@ -1,8 +1,7 @@
-"""CLI analysis commands; model fixtures require an explicit flag."""
-
 import asyncio
 import json
 import logging
+from functools import partial
 from uuid import UUID
 
 from app.agents.analyst import Analyst
@@ -39,7 +38,6 @@ async def _analyze(args, settings, ledger, inspector, executor):
     from app.claims.service import ClaimReviewer
     from app.verify.tier1 import Tier1Verifier
 
-    review_provider = None
     if args.fixture_case:
         from bench.phase2_cases import CASE_BY_ID, fixture_provider
 
@@ -48,11 +46,10 @@ async def _analyze(args, settings, ledger, inspector, executor):
             from bench.claim_cases import fixture_provider as claim_provider
 
             case, extraction = demo_case()
-            provider = claim_provider(settings, case=case, extraction=extraction)
-            review_provider = claim_provider(settings, case=case, extraction=extraction)
+            provider_factory = partial(claim_provider, settings, case=case, extraction=extraction)
         elif args.fixture_case in CASE_BY_ID and not args.claims and args.question is None:
             case = CASE_BY_ID[args.fixture_case]
-            provider = fixture_provider(settings, case)
+            provider_factory = partial(fixture_provider, settings, case)
         else:
             raise ValueError("Choose a known --fixture-case without --question")
         if args.dataset is not None and args.dataset != case.dataset:
@@ -61,15 +58,13 @@ async def _analyze(args, settings, ledger, inspector, executor):
     else:
         if not args.question:
             raise ValueError("Live analysis requires --question")
-        provider = ChatCompletionProvider(settings)
-        if args.claims:
-            review_provider = ChatCompletionProvider(settings)
+        provider_factory = partial(ChatCompletionProvider, settings)
         question, dataset_id, mode = args.question, args.dataset or "synthetic_ecommerce", "live"
-    async with provider:
+    async with provider_factory() as provider:
         analyst = Analyst(provider, inspector, executor, ledger, provider_mode=mode)
         result = await analyst.analyze(question, dataset_id)
         if args.claims and result.run.status == "completed":
-            async with review_provider:
+            async with provider_factory() as review_provider:
                 result = await ClaimReviewer(
                     ClaimExtractor(provider),
                     Tier1Verifier(Rederiver(review_provider, executor)),

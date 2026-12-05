@@ -1,5 +1,3 @@
-"""JSON logging with run IDs carried safely across concurrent async tasks."""
-
 import json
 import logging
 import sys
@@ -20,7 +18,6 @@ def get_run_id() -> str:
 
 @contextmanager
 def run_context(run_id: UUID | str | None = None) -> Iterator[str]:
-    """Bind a run ID, restoring the previous context even if the run fails."""
     value = str(uuid4() if run_id is None else UUID(str(run_id)))
     token = _run_id.set(value)
     try:
@@ -59,19 +56,13 @@ class JsonFormatter(logging.Formatter):
 def configure_logging(
     level: str = "INFO", *, stream: TextIO | None = None, secrets: Iterable[str] = ()
 ) -> None:
-    """Configure once at an entry point; repeated calls replace the JSON handler.
-
-    All records routed through the root logger get a run_id, with '-' for startup
-    events outside a run. Known configured secrets are redacted as a second line
-    of defense; callers must still avoid logging sensitive messages.
-    """
+    """Install a JSON handler with run IDs and configured-secret redaction."""
     handler = logging.StreamHandler(stream if stream is not None else sys.stderr)
     handler.setFormatter(JsonFormatter(secrets))
     root = logging.getLogger()
     root.handlers[:] = [handler]
     root.setLevel(level)
-    # HTTP debug output can include request URLs and headers.
+    # Suppress library logs that may expose credentials, headers or SQL.
     logging.getLogger("httpx").setLevel(logging.WARNING)
     logging.getLogger("httpcore").setLevel(logging.WARNING)
-    # SQLGlot's unsupported-syntax warnings can echo the submitted SQL.
     logging.getLogger("sqlglot").setLevel(logging.ERROR)

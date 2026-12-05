@@ -1,5 +1,3 @@
-"""Deterministic number/date tokens used to audit model-provided text spans."""
-
 import re
 from dataclasses import dataclass
 from decimal import Decimal, localcontext
@@ -15,6 +13,11 @@ MONTHS = (
     "January February March April May June July August September October November December".split()
 )
 MONTH_PATTERN = "(?:" + "|".join(MONTHS) + ")"
+CAUSAL = re.compile(
+    r"\bbecause\b|\bcaused\b|\bdue to\b|\bdriven by\b|\bled to\b|\bthanks to\b|"
+    r"\battributable to\b|\bresulted from\b|\bas a result of\b",
+    re.I,
+)
 DATE = re.compile(r"\b\d{4}-\d{2}(?:-\d{2})?\b|\b" + MONTH_PATTERN + r"\s+\d{4}\b", re.I)
 NUMBER = re.compile(
     r"(?<![\w.])(?:(?:[-+]?[$€]?|[$€][-+]?)(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?"

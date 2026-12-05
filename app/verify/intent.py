@@ -1,5 +1,3 @@
-"""Checks of explicit question requirements, without reference SQL or answers."""
-
 import re
 from datetime import UTC, datetime
 

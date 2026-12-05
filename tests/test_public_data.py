@@ -1,5 +1,3 @@
-"""CSV normalization and provenance boundaries, without network access."""
-
 import csv
 import io
 from pathlib import Path
@@ -121,7 +119,6 @@ def test_wrong_download_is_not_cached(tmp_path, monkeypatch):
 
 
 def test_ground_truth_dictionary_covers_every_synthetic_column():
-    # Keep the human field reference aligned when a future schema adds columns.
     import sqlite3
 
     from bench.generate import schema_sql

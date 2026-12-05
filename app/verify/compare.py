@@ -1,5 +1,3 @@
-"""Decimal-safe row comparison with duplicate-aware unordered matching."""
-
 from collections import deque
 from decimal import Decimal, InvalidOperation, localcontext
 
@@ -82,9 +80,8 @@ def compare_results(
             row_equal(a, b) for a, b in zip(primary.result_rows, rederived.result_rows, strict=True)
         )
     else:
-        # Maximum bipartite matching avoids greedy errors near tolerance boundaries
-        # and preserves duplicate multiplicity. Iterative augmenting paths avoid
-        # recursion limits on the executor's maximum 1000 stored rows.
+        # Bipartite matching preserves duplicates near tolerance boundaries.
+        # Iterative paths avoid recursion limits at the 1000-row cap.
         adjacency = [
             [j for j, other in enumerate(rederived.result_rows) if row_equal(row, other)]
             for row in primary.result_rows

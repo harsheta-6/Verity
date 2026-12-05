@@ -1,5 +1,3 @@
-"""A deliberately small, fail-closed PostgreSQL SELECT subset."""
-
 import sqlglot
 from sqlglot import exp
 from sqlglot.errors import SqlglotError
@@ -8,8 +6,7 @@ from sqlglot.optimizer.scope import traverse_scope
 
 from app.datasets import Dataset
 
-# Every expression class must be reviewed before widening this set. In
-# particular Anonymous, Dot, Into, Lock, Command, DML and table functions are out.
+# Review new AST node types before expanding this allowlist.
 ALLOWED_NODES = frozenset(
     """
 Select With CTE Subquery Table TableAlias Identifier Column Alias From Join

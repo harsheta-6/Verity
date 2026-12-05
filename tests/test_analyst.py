@@ -1,5 +1,3 @@
-"""Workflow failures retain audit history and never turn into completed drafts."""
-
 import asyncio
 import json
 import threading

@@ -1,5 +1,3 @@
-"""State-writer persistence, isolated from the analytics credential."""
-
 from hashlib import sha256
 from importlib.resources import files
 from uuid import UUID
@@ -70,7 +68,6 @@ class Ledger:
             raise LedgerError("Run could not be started") from None
 
     def save_query(self, query: QueryRecord) -> None:
-        # Revalidate rather than trusting a mutated model instance.
         query = QueryRecord.model_validate(query.model_dump())
         try:
             with self._connect() as connection:
@@ -79,29 +76,33 @@ class Ledger:
                 ).fetchone()
                 if run != ("running",):
                     raise LedgerError("Query records require a running parent")
-                connection.execute(
-                    """
-                    INSERT INTO verity.query_records
-                    (id, run_id, role, sql, executed_sql, result_columns, result_rows,
-                     row_count, runtime_ms, error, truncated)
-                    VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)
-                """,
-                    (
-                        query.id,
-                        query.run_id,
-                        query.role,
-                        query.sql,
-                        query.executed_sql,
-                        Jsonb(query.result_columns),
-                        Jsonb(query.result_rows),
-                        query.row_count,
-                        query.runtime_ms,
-                        query.error,
-                        query.truncated,
-                    ),
-                )
+                self._insert_query(connection, query)
         except psycopg.Error:
             raise LedgerError("Query record could not be saved") from None
+
+    @staticmethod
+    def _insert_query(connection: psycopg.Connection, query: QueryRecord) -> None:
+        connection.execute(
+            """
+            INSERT INTO verity.query_records
+            (id, run_id, role, sql, executed_sql, result_columns, result_rows,
+             row_count, runtime_ms, error, truncated)
+            VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)
+            """,
+            (
+                query.id,
+                query.run_id,
+                query.role,
+                query.sql,
+                query.executed_sql,
+                Jsonb(query.result_columns),
+                Jsonb(query.result_rows),
+                query.row_count,
+                query.runtime_ms,
+                query.error,
+                query.truncated,
+            ),
+        )
 
     def finish(
         self, run_id: UUID, *, narrative: NarrativeDraft | None = None, error: str | None = None
@@ -242,26 +243,7 @@ class Ledger:
                     raise LedgerError("Primary query does not belong to this run")
                 if review.rederived is not None:
                     query = QueryRecord.model_validate(review.rederived.model_dump())
-                    connection.execute(
-                        """
-                        INSERT INTO verity.query_records
-                        (id,run_id,role,sql,executed_sql,result_columns,result_rows,row_count,
-                         runtime_ms,error,truncated) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)
-                    """,
-                        (
-                            query.id,
-                            query.run_id,
-                            query.role,
-                            query.sql,
-                            query.executed_sql,
-                            Jsonb(query.result_columns),
-                            Jsonb(query.result_rows),
-                            query.row_count,
-                            query.runtime_ms,
-                            query.error,
-                            query.truncated,
-                        ),
-                    )
+                    self._insert_query(connection, query)
                     by_id[query.id] = (
                         query.id,
                         query.role,

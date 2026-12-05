@@ -1,5 +1,3 @@
-"""Numeric claim checks bound to cited cells, units, arithmetic and text spans."""
-
 import re
 from datetime import UTC, datetime
 from decimal import ROUND_HALF_UP, Decimal, DecimalException, localcontext
@@ -7,17 +5,12 @@ from decimal import ROUND_HALF_UP, Decimal, DecimalException, localcontext
 import sqlglot
 from sqlglot import exp
 
-from app.claims.text import MONTH_PATTERN, MONTHS, mentions
+from app.claims.text import CAUSAL, MONTH_PATTERN, MONTHS, mentions
 from app.models import Claim, EvidenceReference, QueryRecord, Verdict
 from app.verify.compare import decimal_value
 from app.verify.models import Tier1Assessment
 
 REGIONS = {"North", "South", "East", "West"}
-CAUSAL = re.compile(
-    r"\bbecause\b|\bcaused\b|\bdue to\b|\bdriven by\b|\bled to\b|\bthanks to\b|"
-    r"\battributable to\b|\bresulted from\b|\bas a result of\b",
-    re.I,
-)
 
 
 def _unit(node, dataset):

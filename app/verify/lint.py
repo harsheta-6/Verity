@@ -1,5 +1,3 @@
-"""Schema-aware risk linting; warnings are review signals, not proofs of error."""
-
 import sqlglot
 from sqlglot import exp
 from sqlglot.errors import SqlglotError
@@ -132,8 +130,7 @@ def lint_sql(sql: str, schema: SchemaDescription) -> list[Finding]:
                                 "missing-value policy",
                             )
 
-            # Require a half-open lower/upper pair when filtering a raw timestamp
-            # column by a literal. Valid but shifted windows require re-derivation.
+            # Shifted half-open windows require re-derivation to detect.
             date_bounds = {}
             for node in nodes:
                 if not isinstance(node, (exp.GT, exp.GTE, exp.LT, exp.LTE, exp.EQ, exp.Between)):

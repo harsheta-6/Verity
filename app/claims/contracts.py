@@ -1,13 +1,11 @@
-"""An atomic mechanical-review snapshot ready for the private ledger."""
-
 from typing import Literal, Self
 from uuid import UUID
 
 from pydantic import Field, model_validator
 
+from app.claims.text import CAUSAL
 from app.models import Claim, Contract, QueryRecord, Verdict
 from app.verify.models import Tier1Assessment
-from app.verify.numeric import CAUSAL
 
 
 class ClaimReview(Contract):

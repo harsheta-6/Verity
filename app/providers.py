@@ -1,5 +1,3 @@
-"""Async model-provider interface and an OpenAI-compatible HTTP adapter."""
-
 import asyncio
 import logging
 import math
@@ -68,8 +66,6 @@ class ProviderRefusalError(ProviderError):
 
 
 class ModelProvider(Protocol):
-    """Agents depend on these methods, allowing different models per agent."""
-
     async def complete(self, prompt: str, *, system_prompt: str | None = None) -> str: ...
 
     async def structured(
@@ -95,11 +91,10 @@ def _retry_after(response: httpx.Response) -> float | None:
 
 
 class ChatCompletionProvider:
-    """Use with 'async with' to close the owned HTTP client.
+    """Use as an async context manager; JSON Schema responses are validated locally.
 
-    Requests use JSON Schema mode with local Pydantic validation. Strict provider
-    mode is disabled because our internal contracts contain optional/default
-    fields and validation constraints outside strict providers' schema subsets.
+    Strict provider mode is disabled for contracts with optional/default fields
+    and constraints outside the provider's supported schema subset.
     """
 
     def __init__(
@@ -199,7 +194,6 @@ class ChatCompletionProvider:
                 return result
 
             error.attempts = attempt
-            # Exponential backoff with jitter: 0.5-1s, 1-2s, ... capped at 8s.
             delay = min(8.0, 0.5 * 2 ** (attempt - 1) * (1.0 + self._random_value()))
             if error.retry_after_seconds is not None:
                 delay = max(delay, error.retry_after_seconds)

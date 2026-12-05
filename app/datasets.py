@@ -1,5 +1,3 @@
-"""Dataset boundaries and metric definitions; no expected answers or source rows."""
-
 from dataclasses import dataclass
 
 

@@ -1,5 +1,3 @@
-"""Read compact column/key metadata through the analytics login."""
-
 import json
 import logging
 

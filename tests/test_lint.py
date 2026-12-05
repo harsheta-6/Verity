@@ -1,5 +1,3 @@
-"""Schema-grain, null and timestamp lint rules on known-bad and safe queries."""
-
 import pytest
 
 from app.schema import ColumnSchema, SchemaDescription, TableSchema
