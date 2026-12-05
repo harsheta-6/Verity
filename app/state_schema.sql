@@ -119,3 +119,10 @@ CREATE TABLE IF NOT EXISTS verity.action_events (
     record JSONB NOT NULL,
     PRIMARY KEY (action_id, event_index)
 );
+
+CREATE TABLE IF NOT EXISTS verity.reports (
+    id UUID PRIMARY KEY,
+    run_id UUID NOT NULL UNIQUE REFERENCES verity.runs(id),
+    record JSONB NOT NULL,
+    record_sha256 TEXT NOT NULL
+);

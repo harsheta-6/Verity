@@ -344,7 +344,49 @@ Review [the action/operator guide](actions.md) and [acceptance evidence](phase7-
 All effects are local simulations. Fixture approvals are test-only; the CLI assumes
 a trusted local operator and does not authenticate remote identities. Live model
 and adversarial reasoning quality remain deferred. Phase 7 implementation and
-fixture acceptance are complete. Awaiting review before Phase 8.
+fixture acceptance are complete. The user requested continuation to Phase 8.
+No files were staged, committed, or pushed by the implementation assistant.
+
+## Phase 8: Evidence-linked reports
+
+- [x] Step 1: Render reports from saved claim/verdict ledger snapshots.
+- [x] Step 2: Persist reports with stable identities and relative URL paths.
+- [x] Step 3: Add a linked evidence page for every claim.
+
+Reports retain all claims and visibly distinguish supported, contradicted and
+unverifiable findings. Contradictions are struck through with the recorded
+verifier finding and cited values; unverifiable claims carry an explicit caveat.
+No new model-generated factual prose is introduced. Each evidence page includes
+submitted/executed SQL, stored rows, highlighted citations, re-derivation and
+applicable statistical/judge notes. The header reports all three verdict counts
+and labels fixture mode and verification scope.
+
+The private report table preserves a validated analysis/review snapshot with a
+canonical hash. Creation is idempotent per run, including concurrent requests;
+reloads do not depend on mutable source records. Missing/foreign evidence and
+altered records fail closed. Reports survive viewer restarts while the state
+database is retained. Application immutability does not prevent a privileged
+database owner from rewriting both the snapshot and hash.
+
+The loopback-only viewer serves reports and evidence through GET/HEAD, rejects
+writes, escapes ledger text, loads no active/remote content and sanitizes errors.
+This is a local review server; the general API/UI and public deployment remain
+in later phases. The analytics role cannot read or modify the report table.
+
+Acceptance: all three verdict styles appear, with two supported, one contradicted
+and one unverifiable claim. All 19 links and anchors resolve across five HTTP
+pages. Identity/content survive reload; HEAD metadata and rejected writes pass.
+This uses scripted model fixtures and real PostgreSQL; live model quality remains
+deferred by user choice. Automated visual browser review was unavailable because
+the browser tool failed before opening the page; the local viewer is available
+for user review.
+
+Final validation: 615 tests passed, including 79 PostgreSQL integration tests.
+The 47 new report tests cover rendering, citations, HTML injection, snapshot
+validation, concurrency, integrity, extraction fallback, tier traces, ACLs and CLI.
+No dependencies were added. See [the report guide](reports.md) and
+[acceptance evidence](phase8-validation.json). Phase 8 implementation and fixture
+acceptance are complete. Awaiting user review before Phase 9.
 No files were staged, committed, or pushed by the implementation assistant.
 
 ## Remaining phases
@@ -356,7 +398,7 @@ No files were staged, committed, or pushed by the implementation assistant.
 - [x] Phase 5: Statistical checks, independent LLM judge, and tier routing (fixture acceptance).
 - [x] Phase 6: Retry loop with every attempt recorded (fixture acceptance).
 - [x] Phase 7: Action drafting, risk gates, adversarial checks, outbox, and approvals (simulation).
-- [ ] Phase 8: Reports, stable URLs, and claim evidence pages.
+- [x] Phase 8: Reports, stable URLs, and claim evidence pages (local viewer).
 - [ ] Phase 9: API, progress streaming, and UI.
 - [ ] Phase 10: Hardening, deployment, and seeded demo.
 - [ ] Phase 11: Documentation, demo video, and submission.

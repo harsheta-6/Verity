@@ -177,3 +177,19 @@ Hashes bind the payload and evidence. The event chain must match the outbox vers
 and state; high-risk approval requires an explicit operator event. The store
 recomputes gates from saved source data rather than trusting client status fields.
 See [the action guide](actions.md) for lifecycle and simulation boundaries.
+
+## Report contracts
+
+`ReportSnapshot` contains the saved `AnalysisResult` and matching `ClaimReview`.
+It requires a completed analysis, reviewed status, identical ordered claims and
+verdicts, matching provider mode and narrative hash, complete text coverage,
+same-run queries and valid citations. Failed extraction remains reportable as
+an explicitly unverifiable fallback. Unsupported evidence is retained with its
+verdict; reports do not require every claim to be supported.
+
+`ReportRecord` adds an application-assigned UUID, aware creation time and renderer
+version. Its stable path is `/reports/{id}`; evidence paths additionally identify
+a claim within that snapshot. The store saves a canonical SHA-256 digest, validates
+it on reload and enforces one report per run. Rendering escapes saved text and
+introduces no new model-authored facts. See [the report guide](reports.md) for
+presentation, snapshot immutability and local viewer boundaries.

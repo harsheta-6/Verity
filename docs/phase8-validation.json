@@ -1,0 +1,31 @@
+{
+  "phase": 8,
+  "passed": true,
+  "checked_at": "2026-12-05T18:24:51.115161+00:00",
+  "model_mode": "scripted_http_fixture",
+  "database": "real_postgresql",
+  "live_model_validation": "deferred_by_user",
+  "report_id": "32ef241b-ed36-457c-a8af-c6775b88bf09",
+  "run_id": "75574b1c-12bf-4de5-86cd-5df9685dd2ad",
+  "path": "/reports/32ef241b-ed36-457c-a8af-c6775b88bf09",
+  "record_sha256": "95e3bca04f9153a64e01f8f4efd96098e4f9d0270003452da3eb73b01b8fccb7",
+  "verdict_counts": {
+    "supported": 2,
+    "contradicted": 1,
+    "unverifiable": 1
+  },
+  "evidence_paths": [
+    "/reports/32ef241b-ed36-457c-a8af-c6775b88bf09/claims/e94577a4-cfd5-4618-8fe3-85e6281a2a41",
+    "/reports/32ef241b-ed36-457c-a8af-c6775b88bf09/claims/0ce25038-d6d7-48ca-a934-f327cd1607f3",
+    "/reports/32ef241b-ed36-457c-a8af-c6775b88bf09/claims/5cb506ab-13d7-4176-a69c-7ce7736d9fc7",
+    "/reports/32ef241b-ed36-457c-a8af-c6775b88bf09/claims/e152c7d7-3905-4ebb-a956-1601677a152a"
+  ],
+  "http_checks": {
+    "pages": 5,
+    "links_checked": 19,
+    "head": true,
+    "write_rejected": true
+  },
+  "stable_on_reload": true,
+  "scope": "Saved ledger rendering and local HTTP links; no public deployment"
+}

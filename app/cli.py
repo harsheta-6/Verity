@@ -43,8 +43,10 @@ def add_commands(parser) -> None:
     schema.add_argument("--dataset", choices=sorted(DATASETS), required=True)
     commands.add_parser("init-state", help="Create run/query tables as the state writer")
     from app.actions.cli import add_commands as add_action_commands
+    from app.reports.cli import add_commands as add_report_commands
 
     add_action_commands(commands)
+    add_report_commands(commands)
 
 
 async def _analyze(args, settings, ledger, inspector, executor):
@@ -199,6 +201,11 @@ def run_command(args) -> int:
             if args.command == "init-state":
                 print(json.dumps({"state_initialized": True}))
                 return 0
+            from app.reports.cli import COMMANDS as REPORT_COMMANDS
+            from app.reports.cli import run_command as run_report_command
+
+            if args.command in REPORT_COMMANDS:
+                return run_report_command(args, ledger)
             from app.actions.cli import COMMANDS
             from app.actions.cli import run_command as run_action_command
 

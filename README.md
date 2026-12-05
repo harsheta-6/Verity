@@ -27,7 +27,9 @@ tier routing, saved traces, and a per-tier benchmark. Acceptance uses scripted
 model responses and real PostgreSQL; live judge quality remains unmeasured.
 Phase 6 adds bounded verified retries with separate runs and saved feedback for
 every attempt. Phase 7 adds action drafting, enforced risk gates, adversarial
-checks, an approval state machine and a simulated outbox. Reports and the UI are pending.
+checks, an approval state machine and a simulated outbox. Phase 8 adds ledger
+reports with stable paths, claim evidence pages and a local read-only viewer.
+The broader API and application UI are pending.
 See [the progress checklist](docs/progress.md) for the review checkpoints.
 
 ## Local setup (PowerShell)
@@ -213,6 +215,19 @@ Actions remain local simulations. Contradicted or unverifiable evidence blocks
 release; high-risk drafts require adversarial clearance and explicit approval.
 See [the action guide](docs/actions.md) and [acceptance evidence](docs/phase7-validation.json)
 for drafting, risk rules, versioned decisions and outbox inspection.
+
+## Evidence-linked reports
+
+```powershell
+.\.venv\Scripts\python.exe -m bench.check_phase8
+.\.venv\Scripts\python.exe -m app serve-reports --port 8000
+```
+
+Open the acceptance report's `path` from [phase8-validation.json](docs/phase8-validation.json)
+under `http://127.0.0.1:8000`. Reports show supported, contradicted and unverifiable
+claims, with links to SQL, saved rows and verifier notes. Use `create-report RUN_UUID`
+for any reviewed run. See [the report guide](docs/reports.md) for stable URLs,
+snapshot behavior and local viewer commands.
 
 ## Checks
 
