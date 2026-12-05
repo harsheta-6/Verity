@@ -25,7 +25,8 @@ acceptance uses scripted model responses; live extraction accuracy remains defer
 Phase 5 adds statistical checks, a separate-model semantic judge, conditional
 tier routing, saved traces, and a per-tier benchmark. Acceptance uses scripted
 model responses and real PostgreSQL; live judge quality remains unmeasured.
-Retries, actions, reports, and the UI are pending.
+Phase 6 adds bounded verified retries with separate runs and saved feedback for
+every attempt. Actions, reports, and the UI are pending.
 See [the progress checklist](docs/progress.md) for the review checkpoints.
 
 ## Local setup (PowerShell)
@@ -185,6 +186,19 @@ The [verification guide](docs/verification.md) covers isolation, routing, truste
 statistical plans, abstention, and persistence. The [Phase 5 report](docs/phase5-benchmark.json)
 separates SQL faults, statistical risks, and scripted semantic contracts, with
 each tier's added value and control alerts. Live-model accuracy remains deferred.
+
+## Verified retries
+
+```powershell
+.\.venv\Scripts\python.exe -m app analyze --fixture-case retry_west_demo --retry
+.\.venv\Scripts\python.exe -m app show-session REPLACE_WITH_SESSION_UUID
+.\.venv\Scripts\python.exe -m bench.check_phase6
+```
+
+The seeded missing-filter case is caught and corrected while both attempts remain
+in the ledger. The loop allows at most two retries and never turns exhaustion into
+support. See [the retry guide](docs/retries.md) and [acceptance evidence](docs/phase6-validation.json)
+for stop conditions, feedback isolation, interruption behavior, and fixture limits.
 
 ## Checks
 

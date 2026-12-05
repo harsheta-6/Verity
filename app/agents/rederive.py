@@ -2,6 +2,7 @@ import asyncio
 import json
 from uuid import UUID
 
+from app.async_tasks import complete_on_cancel
 from app.datasets import Dataset
 from app.models import QueryRecord, QueryRole, SqlDraft
 from app.providers import ModelProvider
@@ -31,6 +32,8 @@ class Rederiver:
             SqlDraft,
             system_prompt=SYSTEM,
         )
-        return await asyncio.to_thread(
-            self.executor.execute, draft.sql, dataset, run_id, role=QueryRole.REDERIVED
+        return await complete_on_cancel(
+            asyncio.to_thread(
+                self.executor.execute, draft.sql, dataset, run_id, role=QueryRole.REDERIVED
+            )
         )

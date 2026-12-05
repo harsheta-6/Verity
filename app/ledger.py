@@ -104,6 +104,33 @@ class Ledger:
             ),
         )
 
+    def save_verification_query(self, query: QueryRecord) -> None:
+        query = QueryRecord.model_validate(query.model_dump())
+        if query.role not in ("rederived", "statistical"):
+            raise LedgerError("Only verifier query roles can be recorded after analysis")
+        try:
+            with self._connect() as connection:
+                run = connection.execute(
+                    "SELECT status, verification_status FROM verity.runs WHERE id=%s FOR UPDATE",
+                    (query.run_id,),
+                ).fetchone()
+                if run != ("completed", "not_run"):
+                    raise LedgerError("Verifier evidence requires a completed unreviewed analysis")
+                self._require_active_retry(connection, query.run_id)
+                self._insert_query(connection, query)
+        except psycopg.Error:
+            raise LedgerError("Verification query could not be recorded") from None
+
+    @staticmethod
+    def _require_active_retry(connection, run_id):
+        parent = connection.execute(
+            "SELECT s.status FROM verity.retry_sessions s JOIN verity.retry_attempts a "
+            "ON a.session_id=s.id WHERE a.run_id=%s",
+            (run_id,),
+        ).fetchone()
+        if parent is not None and parent != ("running",):
+            raise LedgerError("Closed retry attempts cannot accept further evidence or reviews")
+
     def finish(
         self, run_id: UUID, *, narrative: NarrativeDraft | None = None, error: str | None = None
     ) -> None:
@@ -204,7 +231,13 @@ class Ledger:
             claims=analysis.claims,
             verdicts=analysis.verdicts,
             rederived=next(
-                (query for query in analysis.queries if query.role == "rederived"), None
+                (
+                    query
+                    for query in analysis.queries
+                    if row["assessment"]
+                    and str(query.id) == row["assessment"]["rederived_query_id"]
+                ),
+                None,
             ),
             statistical_queries=[
                 query for query in analysis.queries if query.role == "statistical"
@@ -227,22 +260,28 @@ class Ledger:
                 ).fetchone()
                 if run is None or run[0] != "completed" or run[2] != "not_run":
                     raise LedgerError("Claim reviews require an unreviewed completed analysis")
+                self._require_active_retry(connection, review.run_id)
                 if run[3] != review.extraction_mode:
                     raise LedgerError("Review provider mode differs from its analysis")
                 if sha256(run[1]["text"].encode()).hexdigest() != review.narrative_sha256:
                     raise LedgerError("Narrative changed since claim extraction")
                 audit_coverage(run[1]["text"], review.claims)
-                records = connection.execute(
-                    """
-                    SELECT id, role, result_columns, result_rows, error FROM verity.query_records
+                records = (
+                    connection.cursor(row_factory=dict_row)
+                    .execute(
+                        """
+                    SELECT id, run_id, role, sql, executed_sql, result_columns, result_rows,
+                           row_count, runtime_ms, error, truncated FROM verity.query_records
                     WHERE run_id=%s
                 """,
-                    (review.run_id,),
-                ).fetchall()
-                by_id = {row[0]: row for row in records}
+                        (review.run_id,),
+                    )
+                    .fetchall()
+                )
+                by_id = {row["id"]: QueryRecord.model_validate(row) for row in records}
                 if (
                     review.primary_query_id not in by_id
-                    or by_id[review.primary_query_id][1] != "primary"
+                    or by_id[review.primary_query_id].role != "primary"
                 ):
                     raise LedgerError("Primary query does not belong to this run")
                 evidence_queries = [*review.statistical_queries]
@@ -250,18 +289,18 @@ class Ledger:
                     evidence_queries.insert(0, review.rederived)
                 for query in evidence_queries:
                     query = QueryRecord.model_validate(query.model_dump())
-                    self._insert_query(connection, query)
-                    by_id[query.id] = (
-                        query.id,
-                        query.role,
-                        query.result_columns,
-                        query.result_rows,
-                        query.error,
-                    )
+                    if query.id in by_id:
+                        if by_id[query.id] != query:
+                            raise LedgerError("Previously recorded verifier evidence cannot change")
+                    else:
+                        self._insert_query(connection, query)
+                        by_id[query.id] = query
                 for claim in review.claims:
                     for cell in claim.referenced_cells:
-                        _, _, columns, rows, _ = by_id[claim.linked_query]
-                        if cell.row_index >= len(rows) or cell.column_index >= len(columns):
+                        source = by_id[claim.linked_query]
+                        if cell.row_index >= len(source.result_rows) or cell.column_index >= len(
+                            source.result_columns
+                        ):
                             raise LedgerError("Claim references an unavailable cell")
                 traced_verdicts = [
                     verdict
@@ -280,13 +319,15 @@ class Ledger:
                     for reference in record.evidence_refs:
                         if reference.query_id not in by_id:
                             raise LedgerError("Verdict evidence belongs to another run")
-                        _, _, columns, rows, error = by_id[reference.query_id]
+                        source = by_id[reference.query_id]
                         if reference.cell is not None and (
-                            reference.cell.row_index >= len(rows)
-                            or reference.cell.column_index >= len(columns)
+                            reference.cell.row_index >= len(source.result_rows)
+                            or reference.cell.column_index >= len(source.result_columns)
                         ):
                             raise LedgerError("Verdict references an unavailable cell")
-                        if getattr(record, "status", None) == "supported" and error:
+                        if getattr(record, "status", None) == "supported" and (
+                            source.error or source.truncated
+                        ):
                             raise LedgerError("Failed query evidence cannot support a verdict")
                 connection.execute(
                     """

@@ -27,10 +27,18 @@ def add_commands(parser) -> None:
         "--claims", action="store_true", help="Extract and save mechanical verdicts"
     )
     analyze.add_argument("--verify", action="store_true", help="Run claim checks and tier routing")
+    analyze.add_argument(
+        "--retry", action="store_true", help="Verify and retry unresolved analysis up to twice"
+    )
+    analyze.add_argument("--max-retries", type=int, choices=(0, 1, 2))
     show = commands.add_parser("show-run", help="Load a saved analysis")
     show.add_argument("run_id", type=UUID)
     review = commands.add_parser("show-review", help="Load a saved review with every tier trace")
     review.add_argument("run_id", type=UUID)
+    session = commands.add_parser(
+        "show-session", help="Load every attempt and its exact retry feedback"
+    )
+    session.add_argument("session_id", type=UUID)
     schema = commands.add_parser("schema", help="Inspect prompt-safe dataset metadata")
     schema.add_argument("--dataset", choices=sorted(DATASETS), required=True)
     commands.add_parser("init-state", help="Create run/query tables as the state writer")
@@ -44,14 +52,29 @@ async def _analyze(args, settings, ledger, inspector, executor):
     from app.verify.router import StatisticsRunner, TierRouter
     from app.verify.tier1 import Tier1Verifier
 
+    if args.max_retries is not None and not args.retry:
+        raise ValueError("--max-retries requires --retry")
+    if args.retry:
+        args.verify = True
     if args.verify:
         args.claims = True
     judge_factory = None
+    fixtures = None
 
     if args.fixture_case:
         from bench.phase2_cases import CASE_BY_ID, fixture_provider
 
-        if (
+        if args.retry:
+            from bench.phase5_cases import judge_provider
+            from bench.phase6_cases import RetryFixtures
+
+            if args.question is not None:
+                raise ValueError("Fixture retries cannot override the question")
+            fixtures = RetryFixtures(settings, args.fixture_case)
+            case = fixtures.case
+            provider_factory = partial(fixtures.provider, "analyst")
+            judge_factory = partial(judge_provider, settings)
+        elif (
             args.fixture_case in ("claim_ledger_demo", "tiered_ledger_demo")
             and args.claims
             and args.question is None
@@ -92,13 +115,41 @@ async def _analyze(args, settings, ledger, inspector, executor):
     async with AsyncExitStack() as stack:
         provider = await stack.enter_async_context(provider_factory())
         router = None
+        verification_executor = executor
+        if args.retry:
+            from app.retry.evidence import RecordingExecutor
+
+            verification_executor = RecordingExecutor(executor, ledger)
         if args.verify:
             judge_provider = await stack.enter_async_context(judge_factory())
             router = TierRouter(
                 LLMJudge(judge_provider, analyst_model=provider.model_name),
-                StatisticsRunner(executor),
+                StatisticsRunner(verification_executor),
             )
         analyst = Analyst(provider, inspector, executor, ledger, provider_mode=mode)
+        if args.retry:
+            from app.retry.ledger import RetryLedger
+            from app.retry.service import RetryWorkflow
+
+            extractor_provider = await stack.enter_async_context(
+                fixtures.provider("extractor") if fixtures else provider_factory()
+            )
+            rederive_provider = await stack.enter_async_context(
+                fixtures.provider("rederiver") if fixtures else provider_factory()
+            )
+            reviewer = ClaimReviewer(
+                ClaimExtractor(extractor_provider),
+                Tier1Verifier(Rederiver(rederive_provider, verification_executor)),
+                inspector,
+                ledger,
+                mode=mode,
+                router=router,
+            )
+            return await RetryWorkflow(analyst, reviewer, RetryLedger(ledger)).run(
+                question,
+                dataset_id,
+                max_retries=args.max_retries if args.max_retries is not None else 2,
+            )
         result = await analyst.analyze(question, dataset_id)
         if args.claims and result.run.status == "completed":
             async with provider_factory() as review_provider:
@@ -145,7 +196,14 @@ def run_command(args) -> int:
             if args.command == "init-state":
                 print(json.dumps({"state_initialized": True}))
                 return 0
-            if args.command in ("show-run", "show-review"):
+            if args.command == "show-session":
+                from app.retry.ledger import RetryLedger
+
+                result = RetryLedger(ledger).get(args.session_id)
+                if result is None:
+                    print(json.dumps({"error": "session_not_found"}))
+                    return 1
+            elif args.command in ("show-run", "show-review"):
                 result = (
                     ledger.get(args.run_id)
                     if args.command == "show-run"
@@ -167,8 +225,10 @@ def run_command(args) -> int:
                     )
                 )
             print(result.model_dump_json(indent=2))
-            if args.command == "show-review":
+            if args.command in ("show-review", "show-session"):
                 return 0
+            if args.command == "analyze" and args.retry:
+                return 0 if result.session.status == "succeeded" else 1
             return (
                 0
                 if result.run.status == "completed"

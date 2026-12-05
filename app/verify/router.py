@@ -1,7 +1,11 @@
 import asyncio
 import re
 
+import sqlglot
+from sqlglot import exp
+
 from app.agents.judge import LLMJudge
+from app.async_tasks import complete_on_cancel
 from app.claims.text import CAUSAL, mentions
 from app.models import EvidenceReference, Verdict, VerificationTier
 from app.verify.numeric import match_claim
@@ -17,24 +21,23 @@ class StatisticsRunner:
     def __init__(self, executor):
         self.executor = executor
 
+    async def _execute(self, sql, dataset, run_id):
+        return await complete_on_cancel(
+            asyncio.to_thread(self.executor.execute, sql, dataset, run_id, role="statistical")
+        )
+
     async def run(self, plans, dataset, run_id):
         queries, assessments = [], []
         for plan in plans:
             if isinstance(plan, ComparabilityCheck):
-                left = await asyncio.to_thread(
-                    self.executor.execute, plan.left_sql, dataset, run_id, role="statistical"
-                )
-                right = await asyncio.to_thread(
-                    self.executor.execute, plan.right_sql, dataset, run_id, role="statistical"
-                )
+                left = await self._execute(plan.left_sql, dataset, run_id)
+                right = await self._execute(plan.right_sql, dataset, run_id)
                 queries.extend([left, right])
                 assessments.append(
                     check_comparability(left, right, plan.left_period, plan.right_period)
                 )
             else:
-                query = await asyncio.to_thread(
-                    self.executor.execute, plan.sql, dataset, run_id, role="statistical"
-                )
+                query = await self._execute(plan.sql, dataset, run_id)
                 queries.append(query)
                 check = (
                     check_outlier_sensitivity
@@ -111,8 +114,16 @@ class TierRouter:
                 state="blocked",
             )
         plans = self.statistics_planner(claim, primary) if self.statistics_planner else ()
+        try:
+            mean_in_evidence = (
+                bool(claim.assertions)
+                and sqlglot.parse_one(primary.sql, read="postgres").find(exp.Avg) is not None
+            )
+        except (sqlglot.errors.SqlglotError, ValueError, RecursionError):
+            mean_in_evidence = True
         needs_statistics = (
             bool(plans)
+            or mean_in_evidence
             or claim.type in ("comparison", "trend")
             or bool(re.search(r"\bmean\b|\baverage\b", claim.text, re.I))
         )

@@ -2,7 +2,7 @@
 
 Phase 5 adds an independent semantic judge, conditional routing, and saved traces
 for every claim. Statistical diagnostics remain risk checks, and causal claims
-remain unverifiable. Retry feedback and actions are later phases.
+remain unverifiable. [Phase 6](retries.md) adds verified retries; actions remain later work.
 
 ## Review a complete run
 
@@ -56,7 +56,8 @@ and re-derivation comparison. Later stages follow these rules:
 1. Causal statements abstain; mechanical contradictions stay contradicted.
 2. Failed, capped, empty, mismatched, flagged, or inconclusive query evidence cannot
    be rescued by the judge. Unresolved quantitative bindings also block promotion.
-3. Statistics run for a configured trusted plan or a comparison/trend/mean claim.
+3. Statistics run for a configured trusted plan or a comparison/trend/mean claim,
+   including quantitative evidence containing SQL `AVG`.
    A required but missing plan makes the claim unverifiable.
 4. Statistical warnings or incomplete checks make the claim unverifiable. They do
    not prove the reported number wrong. Passing diagnostics preserve numeric
@@ -98,7 +99,9 @@ intermediate trace rolls back all new review evidence.
 The migration adds a `statistical` query role and a default-empty JSON routing
 column. Phase 4 snapshots still load. Analytics retains no state-table access.
 Extraction failure keeps the whole-narrative unverifiable fallback. Storage/schema
-errors leave an unreviewed analysis for a caller to retry. No retry agent is added.
+errors leave an unreviewed analysis. Retry mode additionally records verifier
+queries as they finish, so an incomplete review can retain its evidence. See
+[the retry guide](retries.md) for session-level failure and interruption behavior.
 
 ## Benchmark results
 

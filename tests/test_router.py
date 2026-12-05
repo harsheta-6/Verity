@@ -1,4 +1,5 @@
 import asyncio
+from uuid import uuid4
 
 import pytest
 from pydantic import ValidationError
@@ -197,3 +198,23 @@ def test_causal_policy_does_not_run_an_explicit_statistical_plan():
         )
     )
     assert runner.calls == 0 and result.route.reason == "causal_policy"
+
+
+def test_rewording_a_mean_cannot_bypass_required_statistical_evidence():
+    query = QueryRecord(
+        run_id=uuid4(),
+        role="primary",
+        sql="SELECT AVG(10) AS value",
+        result_columns=["value"],
+        result_rows=[[10]],
+        row_count=1,
+        runtime_ms=0,
+    )
+    text = "The value is 10."
+    claim = bind_extraction(
+        text, annotation(text, [(text, "numeric", [number("10", [(0, 0)])])]), query
+    )[0]
+    result = asyncio.run(TierRouter(Approver()).verify(claim, query, DATASET, assessment(query)))
+    assert result.route.mechanical.status == "supported"
+    assert result.route.statistical_state == "missing_plan"
+    assert result.route.final.status == "unverifiable"

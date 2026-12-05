@@ -71,3 +71,23 @@ CREATE TABLE IF NOT EXISTS verity.verdicts (
     record JSONB NOT NULL,
     FOREIGN KEY (claim_id, run_id) REFERENCES verity.claims(id, run_id)
 );
+
+CREATE TABLE IF NOT EXISTS verity.retry_sessions (
+    id UUID PRIMARY KEY,
+    question TEXT NOT NULL,
+    dataset TEXT NOT NULL,
+    provider_mode TEXT NOT NULL CHECK (provider_mode IN ('fixture', 'live')),
+    max_retries INTEGER NOT NULL CHECK (max_retries BETWEEN 0 AND 2),
+    status TEXT NOT NULL CHECK (status IN ('running', 'succeeded', 'exhausted', 'failed', 'cancelled')),
+    created_at TIMESTAMPTZ NOT NULL,
+    final_run_id UUID REFERENCES verity.runs(id),
+    error TEXT
+);
+
+CREATE TABLE IF NOT EXISTS verity.retry_attempts (
+    session_id UUID NOT NULL REFERENCES verity.retry_sessions(id),
+    attempt_index INTEGER NOT NULL CHECK (attempt_index BETWEEN 0 AND 2),
+    run_id UUID NOT NULL UNIQUE REFERENCES verity.runs(id),
+    input_feedback JSONB,
+    PRIMARY KEY (session_id, attempt_index)
+);

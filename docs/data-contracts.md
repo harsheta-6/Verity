@@ -149,3 +149,16 @@ Its status is `not_run`, `mechanical_claims_checked`, `routed_claims_checked`, o
 Mechanical completion can include contradicted/unverifiable claims and does not
 authorize actions. See [the claim guide](claims.md) for precision, units, fallback
 behavior, and the boundary between numeric checks and later semantic verification.
+
+## Retry sessions
+
+`RetrySession` stores the original question/dataset, provider mode, a strict 0–2
+retry budget, lifecycle status, and final run ID. `RetryAttempt` links an index to
+its `AnalysisResult`, optional `ClaimReview`, and the exact `VerifierFeedback`
+supplied to the analyst. `RetryResult` validates contiguous positions, unique run
+IDs, unchanged context, preceding feedback identity, the budget and terminal state.
+
+Success requires a matching completed routed review with supported claims and
+passing query checks. Feedback is bounded and marks any omitted diagnostics;
+source records are retained. See [the retry guide](retries.md) for persistence,
+cancellation and CLI semantics.

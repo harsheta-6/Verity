@@ -271,8 +271,43 @@ Review [the verification guide](verification.md), [statistical contracts](statis
 and [the complete Phase 5 benchmark](phase5-benchmark.json). Implementation and
 fixture acceptance are complete. Live extraction, re-derivation and judge quality
 remain deferred by user choice; these measurements do not establish live model
-accuracy or production false-positive rates. Awaiting review before Phase 6.
+accuracy or production false-positive rates. The user requested continuation to Phase 6.
 No files were staged, committed, or pushed by the implementation assistant.
+
+## Phase 6: Verified retry loop
+
+- [x] Step 1: Feed saved verifier diagnostics back to the analyst for at most two retries.
+- [x] Step 2: Preserve each attempt, its exact input feedback and its complete ledger history.
+
+Each retry uses a separate run with the same question, dataset and provider mode.
+A parent session records the bounded lifecycle and final run ID. Success requires
+a completed routed review with supported claims and passing query checks; exhaustion
+retains unresolved verdicts. The analyst receives bounded diagnostics, while the
+re-deriver, extractor and judge retain their independent input boundaries.
+
+Reservations atomically create pending runs and attempt membership, reject duplicate
+positions and false feedback, and enforce the retry budget. Retry-mode verifier
+queries save immediately and settle before cancellation propagates. Failed or
+cancelled reviews retain their partial evidence. Closed attempts reject new evidence.
+SQL AVG evidence still requires statistics even if the draft rephrases it as a value.
+
+Acceptance: the seeded missing-filter question is flagged, receives feedback and
+corrects its totals on the next attempt. Original inflated values of 2,437,459 and
+1,838,864 cents remain recorded beside corrected values of 2,400,000 and 1,800,000.
+All eight fixture scenarios pass, covering query/prose correction, third-attempt
+success, immediate success, unsafe SQL rejection, causal abstention and exhaustion.
+These use real PostgreSQL and scripted providers; live correction quality remains
+deferred by user choice.
+
+Final validation: 514 tests passed, including 51 PostgreSQL integration tests.
+Checks cover provenance, budgets, terminal-state rules, cancellation, partial
+evidence, concurrent reservations, role isolation, immutable history and CLI reload.
+Lint, formatting, dependency and diff whitespace checks passed; no dependencies
+were added.
+
+Review [the retry guide](retries.md) and [the complete acceptance histories](phase6-validation.json).
+Phase 6 implementation and fixture acceptance are complete. Awaiting review before
+Phase 7. No files were staged, committed, or pushed by the implementation assistant.
 
 ## Remaining phases
 
@@ -281,7 +316,7 @@ No files were staged, committed, or pushed by the implementation assistant.
 - [x] Phase 3: Tier 1 verifiers and measured benchmark (live-model reasoning deferred).
 - [x] Phase 4: Claim extraction, numeric matching, and claim/verdict ledger (fixture acceptance).
 - [x] Phase 5: Statistical checks, independent LLM judge, and tier routing (fixture acceptance).
-- [ ] Phase 6: Retry loop with every attempt recorded.
+- [x] Phase 6: Retry loop with every attempt recorded (fixture acceptance).
 - [ ] Phase 7: Action drafting, risk gates, adversarial checks, outbox, and approvals.
 - [ ] Phase 8: Reports, stable URLs, and claim evidence pages.
 - [ ] Phase 9: API, progress streaming, and UI.
