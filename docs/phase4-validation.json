@@ -1,0 +1,1062 @@
+{
+  "phase": 4,
+  "passed": true,
+  "checked_at": "2026-12-05T07:49:38.659354+00:00",
+  "model_mode": "scripted_http_fixture",
+  "live_model_validation": "deferred_by_user",
+  "extraction_accuracy_measured": false,
+  "scope": "Extraction contracts and deterministic numeric checks; semantic judging pending",
+  "paragraphs": 20,
+  "claims": 21,
+  "verdict_totals": {
+    "supported": 11,
+    "contradicted": 3,
+    "unverifiable": 7
+  },
+  "corpus": [
+    {
+      "case": "cents",
+      "paragraph": "Revenue was 9,840,000 cents.",
+      "evidence_mode": "hand_authored_result_fixture",
+      "query_checks": "assumed_pass_for_matcher_unit_test",
+      "claims": [
+        {
+          "text": "Revenue was 9,840,000 cents.",
+          "type": "numeric",
+          "source_span": {
+            "start": 0,
+            "end": 28
+          },
+          "assertions": [
+            {
+              "span": {
+                "start": 12,
+                "end": 21
+              },
+              "operation": "cell",
+              "cells": [
+                {
+                  "row_index": 0,
+                  "column_index": 0
+                }
+              ],
+              "unit": "usd_cents"
+            }
+          ],
+          "expected_status": "supported",
+          "status": "supported",
+          "reason": "Numeric bindings, units and cited context match; semantic judgement is pending"
+        }
+      ],
+      "expected_extraction_matched": true
+    },
+    {
+      "case": "dollars",
+      "paragraph": "Revenue was $98,400.",
+      "evidence_mode": "hand_authored_result_fixture",
+      "query_checks": "assumed_pass_for_matcher_unit_test",
+      "claims": [
+        {
+          "text": "Revenue was $98,400.",
+          "type": "numeric",
+          "source_span": {
+            "start": 0,
+            "end": 20
+          },
+          "assertions": [
+            {
+              "span": {
+                "start": 12,
+                "end": 19
+              },
+              "operation": "cell",
+              "cells": [
+                {
+                  "row_index": 0,
+                  "column_index": 0
+                }
+              ],
+              "unit": "usd"
+            }
+          ],
+          "expected_status": "supported",
+          "status": "supported",
+          "reason": "Numeric bindings, units and cited context match; semantic judgement is pending"
+        }
+      ],
+      "expected_extraction_matched": true
+    },
+    {
+      "case": "rounded_percent",
+      "paragraph": "Subscribed rows were 11.7% of records.",
+      "evidence_mode": "hand_authored_result_fixture",
+      "query_checks": "assumed_pass_for_matcher_unit_test",
+      "claims": [
+        {
+          "text": "Subscribed rows were 11.7% of records.",
+          "type": "numeric",
+          "source_span": {
+            "start": 0,
+            "end": 38
+          },
+          "assertions": [
+            {
+              "span": {
+                "start": 21,
+                "end": 26
+              },
+              "operation": "cell",
+              "cells": [
+                {
+                  "row_index": 0,
+                  "column_index": 0
+                }
+              ],
+              "unit": "percent"
+            }
+          ],
+          "expected_status": "supported",
+          "status": "supported",
+          "reason": "Numeric bindings, units and cited context match; semantic judgement is pending"
+        }
+      ],
+      "expected_extraction_matched": true
+    },
+    {
+      "case": "percent_drift",
+      "paragraph": "Subscribed rows were 11.8% of records.",
+      "evidence_mode": "hand_authored_result_fixture",
+      "query_checks": "assumed_pass_for_matcher_unit_test",
+      "claims": [
+        {
+          "text": "Subscribed rows were 11.8% of records.",
+          "type": "numeric",
+          "source_span": {
+            "start": 0,
+            "end": 38
+          },
+          "assertions": [
+            {
+              "span": {
+                "start": 21,
+                "end": 26
+              },
+              "operation": "cell",
+              "cells": [
+                {
+                  "row_index": 0,
+                  "column_index": 0
+                }
+              ],
+              "unit": "percent"
+            }
+          ],
+          "expected_status": "contradicted",
+          "status": "contradicted",
+          "reason": "A numeric mention differs from its cited value at the displayed precision"
+        }
+      ],
+      "expected_extraction_matched": true
+    },
+    {
+      "case": "money_drift",
+      "paragraph": "Revenue was 9,000,000 cents.",
+      "evidence_mode": "hand_authored_result_fixture",
+      "query_checks": "assumed_pass_for_matcher_unit_test",
+      "claims": [
+        {
+          "text": "Revenue was 9,000,000 cents.",
+          "type": "numeric",
+          "source_span": {
+            "start": 0,
+            "end": 28
+          },
+          "assertions": [
+            {
+              "span": {
+                "start": 12,
+                "end": 21
+              },
+              "operation": "cell",
+              "cells": [
+                {
+                  "row_index": 0,
+                  "column_index": 0
+                }
+              ],
+              "unit": "usd_cents"
+            }
+          ],
+          "expected_status": "contradicted",
+          "status": "contradicted",
+          "reason": "A numeric mention differs from its cited value at the displayed precision"
+        }
+      ],
+      "expected_extraction_matched": true
+    },
+    {
+      "case": "customer_count",
+      "paragraph": "There are 240 customers.",
+      "evidence_mode": "hand_authored_result_fixture",
+      "query_checks": "assumed_pass_for_matcher_unit_test",
+      "claims": [
+        {
+          "text": "There are 240 customers.",
+          "type": "numeric",
+          "source_span": {
+            "start": 0,
+            "end": 24
+          },
+          "assertions": [
+            {
+              "span": {
+                "start": 10,
+                "end": 13
+              },
+              "operation": "cell",
+              "cells": [
+                {
+                  "row_index": 0,
+                  "column_index": 0
+                }
+              ],
+              "unit": "count"
+            }
+          ],
+          "expected_status": "supported",
+          "status": "supported",
+          "reason": "Numeric bindings, units and cited context match; semantic judgement is pending"
+        }
+      ],
+      "expected_extraction_matched": true
+    },
+    {
+      "case": "null",
+      "paragraph": "Revenue was 100 cents.",
+      "evidence_mode": "hand_authored_result_fixture",
+      "query_checks": "assumed_pass_for_matcher_unit_test",
+      "claims": [
+        {
+          "text": "Revenue was 100 cents.",
+          "type": "numeric",
+          "source_span": {
+            "start": 0,
+            "end": 22
+          },
+          "assertions": [
+            {
+              "span": {
+                "start": 12,
+                "end": 15
+              },
+              "operation": "cell",
+              "cells": [
+                {
+                  "row_index": 0,
+                  "column_index": 0
+                }
+              ],
+              "unit": "usd_cents"
+            }
+          ],
+          "expected_status": "unverifiable",
+          "status": "unverifiable",
+          "reason": "A cited numeric value is NULL or nonnumeric"
+        }
+      ],
+      "expected_extraction_matched": true
+    },
+    {
+      "case": "missing_evidence",
+      "paragraph": "There were 12 orders.",
+      "evidence_mode": "hand_authored_result_fixture",
+      "query_checks": "assumed_pass_for_matcher_unit_test",
+      "claims": [
+        {
+          "text": "There were 12 orders.",
+          "type": "numeric",
+          "source_span": {
+            "start": 0,
+            "end": 21
+          },
+          "assertions": [],
+          "expected_status": "unverifiable",
+          "status": "unverifiable",
+          "reason": "Every numeric mention needs its own exact text binding"
+        }
+      ],
+      "expected_extraction_matched": true
+    },
+    {
+      "case": "causal",
+      "paragraph": "Revenue fell because prices changed.",
+      "evidence_mode": "hand_authored_result_fixture",
+      "query_checks": "assumed_pass_for_matcher_unit_test",
+      "claims": [
+        {
+          "text": "Revenue fell because prices changed.",
+          "type": "causal",
+          "source_span": {
+            "start": 0,
+            "end": 36
+          },
+          "assertions": [],
+          "expected_status": "unverifiable",
+          "status": "unverifiable",
+          "reason": "SQL and numeric matching cannot establish causality"
+        }
+      ],
+      "expected_extraction_matched": true
+    },
+    {
+      "case": "comparison",
+      "paragraph": "West revenue fell from $24,000 to $18,000.",
+      "evidence_mode": "hand_authored_result_fixture",
+      "query_checks": "assumed_pass_for_matcher_unit_test",
+      "claims": [
+        {
+          "text": "West revenue fell from $24,000 to $18,000.",
+          "type": "comparison",
+          "source_span": {
+            "start": 0,
+            "end": 42
+          },
+          "assertions": [
+            {
+              "span": {
+                "start": 23,
+                "end": 30
+              },
+              "operation": "cell",
+              "cells": [
+                {
+                  "row_index": 0,
+                  "column_index": 1
+                }
+              ],
+              "unit": "usd"
+            },
+            {
+              "span": {
+                "start": 34,
+                "end": 41
+              },
+              "operation": "cell",
+              "cells": [
+                {
+                  "row_index": 1,
+                  "column_index": 1
+                }
+              ],
+              "unit": "usd"
+            }
+          ],
+          "expected_status": "supported",
+          "status": "supported",
+          "reason": "Numeric bindings, units and cited context match; semantic judgement is pending"
+        }
+      ],
+      "expected_extraction_matched": true
+    },
+    {
+      "case": "percent_change",
+      "paragraph": "West revenue fell 25%.",
+      "evidence_mode": "hand_authored_result_fixture",
+      "query_checks": "assumed_pass_for_matcher_unit_test",
+      "claims": [
+        {
+          "text": "West revenue fell 25%.",
+          "type": "trend",
+          "source_span": {
+            "start": 0,
+            "end": 22
+          },
+          "assertions": [
+            {
+              "span": {
+                "start": 18,
+                "end": 21
+              },
+              "operation": "percent_change",
+              "cells": [
+                {
+                  "row_index": 0,
+                  "column_index": 1
+                },
+                {
+                  "row_index": 1,
+                  "column_index": 1
+                }
+              ],
+              "unit": "percent"
+            }
+          ],
+          "expected_status": "supported",
+          "status": "supported",
+          "reason": "Numeric bindings, units and cited context match; semantic judgement is pending"
+        }
+      ],
+      "expected_extraction_matched": true
+    },
+    {
+      "case": "wrong_direction",
+      "paragraph": "West revenue rose 25%.",
+      "evidence_mode": "hand_authored_result_fixture",
+      "query_checks": "assumed_pass_for_matcher_unit_test",
+      "claims": [
+        {
+          "text": "West revenue rose 25%.",
+          "type": "trend",
+          "source_span": {
+            "start": 0,
+            "end": 22
+          },
+          "assertions": [
+            {
+              "span": {
+                "start": 18,
+                "end": 21
+              },
+              "operation": "percent_change",
+              "cells": [
+                {
+                  "row_index": 0,
+                  "column_index": 1
+                },
+                {
+                  "row_index": 1,
+                  "column_index": 1
+                }
+              ],
+              "unit": "percent"
+            }
+          ],
+          "expected_status": "contradicted",
+          "status": "contradicted",
+          "reason": "The cited observations contradict the claimed change direction"
+        }
+      ],
+      "expected_extraction_matched": true
+    },
+    {
+      "case": "zero_baseline",
+      "paragraph": "West revenue rose 25%.",
+      "evidence_mode": "hand_authored_result_fixture",
+      "query_checks": "assumed_pass_for_matcher_unit_test",
+      "claims": [
+        {
+          "text": "West revenue rose 25%.",
+          "type": "trend",
+          "source_span": {
+            "start": 0,
+            "end": 22
+          },
+          "assertions": [
+            {
+              "span": {
+                "start": 18,
+                "end": 21
+              },
+              "operation": "percent_change",
+              "cells": [
+                {
+                  "row_index": 0,
+                  "column_index": 1
+                },
+                {
+                  "row_index": 1,
+                  "column_index": 1
+                }
+              ],
+              "unit": "percent"
+            }
+          ],
+          "expected_status": "unverifiable",
+          "status": "unverifiable",
+          "reason": "A percentage change has a zero baseline"
+        }
+      ],
+      "expected_extraction_matched": true
+    },
+    {
+      "case": "ratio",
+      "paragraph": "Subscribed records represent 11.70% of campaign rows.",
+      "evidence_mode": "hand_authored_result_fixture",
+      "query_checks": "assumed_pass_for_matcher_unit_test",
+      "claims": [
+        {
+          "text": "Subscribed records represent 11.70% of campaign rows.",
+          "type": "numeric",
+          "source_span": {
+            "start": 0,
+            "end": 53
+          },
+          "assertions": [
+            {
+              "span": {
+                "start": 29,
+                "end": 35
+              },
+              "operation": "ratio_percent",
+              "cells": [
+                {
+                  "row_index": 0,
+                  "column_index": 0
+                },
+                {
+                  "row_index": 0,
+                  "column_index": 1
+                }
+              ],
+              "unit": "percent"
+            }
+          ],
+          "expected_status": "supported",
+          "status": "supported",
+          "reason": "Numeric bindings, units and cited context match; semantic judgement is pending"
+        }
+      ],
+      "expected_extraction_matched": true
+    },
+    {
+      "case": "two_facts",
+      "paragraph": "There are 240 customers. There are 16 products.",
+      "evidence_mode": "hand_authored_result_fixture",
+      "query_checks": "assumed_pass_for_matcher_unit_test",
+      "claims": [
+        {
+          "text": "There are 240 customers.",
+          "type": "numeric",
+          "source_span": {
+            "start": 0,
+            "end": 24
+          },
+          "assertions": [
+            {
+              "span": {
+                "start": 10,
+                "end": 13
+              },
+              "operation": "cell",
+              "cells": [
+                {
+                  "row_index": 0,
+                  "column_index": 0
+                }
+              ],
+              "unit": "count"
+            }
+          ],
+          "expected_status": "supported",
+          "status": "supported",
+          "reason": "Numeric bindings, units and cited context match; semantic judgement is pending"
+        },
+        {
+          "text": "There are 16 products.",
+          "type": "numeric",
+          "source_span": {
+            "start": 25,
+            "end": 47
+          },
+          "assertions": [
+            {
+              "span": {
+                "start": 10,
+                "end": 12
+              },
+              "operation": "cell",
+              "cells": [
+                {
+                  "row_index": 0,
+                  "column_index": 1
+                }
+              ],
+              "unit": "count"
+            }
+          ],
+          "expected_status": "supported",
+          "status": "supported",
+          "reason": "Numeric bindings, units and cited context match; semantic judgement is pending"
+        }
+      ],
+      "expected_extraction_matched": true
+    },
+    {
+      "case": "recommendation",
+      "paragraph": "Notify the regional lead.",
+      "evidence_mode": "hand_authored_result_fixture",
+      "query_checks": "assumed_pass_for_matcher_unit_test",
+      "claims": [
+        {
+          "text": "Notify the regional lead.",
+          "type": "other",
+          "source_span": {
+            "start": 0,
+            "end": 25
+          },
+          "assertions": [],
+          "expected_status": "unverifiable",
+          "status": "unverifiable",
+          "reason": "This nonnumeric statement requires later semantic verification"
+        }
+      ],
+      "expected_extraction_matched": true
+    },
+    {
+      "case": "misclassified_causal",
+      "paragraph": "Revenue fell 25% because pricing changed.",
+      "evidence_mode": "hand_authored_result_fixture",
+      "query_checks": "assumed_pass_for_matcher_unit_test",
+      "claims": [
+        {
+          "text": "Revenue fell 25% because pricing changed.",
+          "type": "numeric",
+          "source_span": {
+            "start": 0,
+            "end": 41
+          },
+          "assertions": [
+            {
+              "span": {
+                "start": 13,
+                "end": 16
+              },
+              "operation": "percent_change",
+              "cells": [
+                {
+                  "row_index": 0,
+                  "column_index": 1
+                },
+                {
+                  "row_index": 1,
+                  "column_index": 1
+                }
+              ],
+              "unit": "percent"
+            }
+          ],
+          "expected_status": "unverifiable",
+          "status": "unverifiable",
+          "reason": "SQL and numeric matching cannot establish causality"
+        }
+      ],
+      "expected_extraction_matched": true
+    },
+    {
+      "case": "date_context",
+      "paragraph": "May 2025 revenue was 9,840,000 cents.",
+      "evidence_mode": "hand_authored_result_fixture",
+      "query_checks": "assumed_pass_for_matcher_unit_test",
+      "claims": [
+        {
+          "text": "May 2025 revenue was 9,840,000 cents.",
+          "type": "numeric",
+          "source_span": {
+            "start": 0,
+            "end": 37
+          },
+          "assertions": [
+            {
+              "span": {
+                "start": 21,
+                "end": 30
+              },
+              "operation": "cell",
+              "cells": [
+                {
+                  "row_index": 0,
+                  "column_index": 0
+                }
+              ],
+              "unit": "usd_cents"
+            }
+          ],
+          "expected_status": "supported",
+          "status": "supported",
+          "reason": "Numeric bindings, units and cited context match; semantic judgement is pending"
+        }
+      ],
+      "expected_extraction_matched": true
+    },
+    {
+      "case": "wrong_region",
+      "paragraph": "South revenue was 2,400,000 cents.",
+      "evidence_mode": "hand_authored_result_fixture",
+      "query_checks": "assumed_pass_for_matcher_unit_test",
+      "claims": [
+        {
+          "text": "South revenue was 2,400,000 cents.",
+          "type": "numeric",
+          "source_span": {
+            "start": 0,
+            "end": 34
+          },
+          "assertions": [
+            {
+              "span": {
+                "start": 18,
+                "end": 27
+              },
+              "operation": "cell",
+              "cells": [
+                {
+                  "row_index": 0,
+                  "column_index": 1
+                }
+              ],
+              "unit": "usd_cents"
+            }
+          ],
+          "expected_status": "unverifiable",
+          "status": "unverifiable",
+          "reason": "The cited rows/query do not establish the claimed region"
+        }
+      ],
+      "expected_extraction_matched": true
+    },
+    {
+      "case": "precision",
+      "paragraph": "The value is 1.000000000000000001.",
+      "evidence_mode": "hand_authored_result_fixture",
+      "query_checks": "assumed_pass_for_matcher_unit_test",
+      "claims": [
+        {
+          "text": "The value is 1.000000000000000001.",
+          "type": "numeric",
+          "source_span": {
+            "start": 0,
+            "end": 34
+          },
+          "assertions": [
+            {
+              "span": {
+                "start": 13,
+                "end": 33
+              },
+              "operation": "cell",
+              "cells": [
+                {
+                  "row_index": 0,
+                  "column_index": 0
+                }
+              ],
+              "unit": "number"
+            }
+          ],
+          "expected_status": "supported",
+          "status": "supported",
+          "reason": "Numeric bindings, units and cited context match; semantic judgement is pending"
+        }
+      ],
+      "expected_extraction_matched": true
+    }
+  ],
+  "postgres_full_run": {
+    "database": "real_postgresql",
+    "persisted_and_reloaded": true,
+    "repeated_review_idempotent": true,
+    "analysis": {
+      "run": {
+        "id": "a46359ce-0003-4946-8fa6-87a6ee391306",
+        "question": "Compare West completed-order revenue in May and June 2025.",
+        "dataset": "synthetic_ecommerce",
+        "status": "completed",
+        "created_at": "2026-12-05T07:49:36.068776Z"
+      },
+      "queries": [
+        {
+          "id": "f9a60ee8-3d86-4fd4-8de2-1b0f5b8231c7",
+          "run_id": "a46359ce-0003-4946-8fa6-87a6ee391306",
+          "role": "primary",
+          "sql": "\n        SELECT TO_CHAR(o.ordered_at AT TIME ZONE 'UTC', 'YYYY-MM') AS month,\n               SUM(o.total_cents) AS revenue_cents FROM orders o JOIN regions r ON r.id=o.region_id\n        WHERE o.status='completed' AND r.name='West'\n          AND o.ordered_at >= '2025-05-01T00:00:00Z' AND o.ordered_at < '2025-07-01T00:00:00Z'\n        GROUP BY 1 ORDER BY 1\n    ",
+          "executed_sql": "SELECT * FROM (SELECT TO_CHAR(o.ordered_at AT TIME ZONE 'UTC', 'YYYY-MM') AS month, SUM(o.total_cents) AS revenue_cents FROM analytics_synthetic.orders AS o JOIN analytics_synthetic.regions AS r ON r.id = o.region_id WHERE o.status = 'completed' AND r.name = 'West' AND o.ordered_at >= '2025-05-01T00:00:00Z' AND o.ordered_at < '2025-07-01T00:00:00Z' GROUP BY 1 ORDER BY 1) AS \"_verity_result\" LIMIT 1001",
+          "result_columns": [
+            "month",
+            "revenue_cents"
+          ],
+          "result_rows": [
+            [
+              "2025-05",
+              "2400000"
+            ],
+            [
+              "2025-06",
+              "1800000"
+            ]
+          ],
+          "row_count": 2,
+          "runtime_ms": 70.79460006207228,
+          "error": null,
+          "truncated": false
+        },
+        {
+          "id": "fe3764e4-b38a-4587-8de8-008177f7b385",
+          "run_id": "a46359ce-0003-4946-8fa6-87a6ee391306",
+          "role": "rederived",
+          "sql": "\n        SELECT TO_CHAR(o.ordered_at AT TIME ZONE 'UTC', 'YYYY-MM') AS month,\n               SUM(o.total_cents) AS revenue_cents FROM orders o JOIN regions r ON r.id=o.region_id\n        WHERE o.status='completed' AND r.name='West'\n          AND o.ordered_at >= '2025-05-01T00:00:00Z' AND o.ordered_at < '2025-07-01T00:00:00Z'\n        GROUP BY 1 ORDER BY 1\n    ",
+          "executed_sql": "SELECT * FROM (SELECT TO_CHAR(o.ordered_at AT TIME ZONE 'UTC', 'YYYY-MM') AS month, SUM(o.total_cents) AS revenue_cents FROM analytics_synthetic.orders AS o JOIN analytics_synthetic.regions AS r ON r.id = o.region_id WHERE o.status = 'completed' AND r.name = 'West' AND o.ordered_at >= '2025-05-01T00:00:00Z' AND o.ordered_at < '2025-07-01T00:00:00Z' GROUP BY 1 ORDER BY 1) AS \"_verity_result\" LIMIT 1001",
+          "result_columns": [
+            "month",
+            "revenue_cents"
+          ],
+          "result_rows": [
+            [
+              "2025-05",
+              "2400000"
+            ],
+            [
+              "2025-06",
+              "1800000"
+            ]
+          ],
+          "row_count": 2,
+          "runtime_ms": 76.98989997152239,
+          "error": null,
+          "truncated": false
+        }
+      ],
+      "narrative": {
+        "text": "West revenue was 2,400,000 cents in May 2025. West revenue was 1,900,000 cents in June 2025. The drop was caused by pricing.",
+        "caveats": [
+          "Scripted fixture; semantic judgement is pending."
+        ]
+      },
+      "error": null,
+      "provider_mode": "fixture",
+      "verification_status": "mechanical_claims_checked",
+      "claims": [
+        {
+          "id": "631ca69f-5cac-4800-9b97-aa13ca67ddc2",
+          "run_id": "a46359ce-0003-4946-8fa6-87a6ee391306",
+          "text": "West revenue was 2,400,000 cents in May 2025.",
+          "type": "numeric",
+          "referenced_cells": [
+            {
+              "row_index": 0,
+              "column_index": 1
+            }
+          ],
+          "linked_query": "f9a60ee8-3d86-4fd4-8de2-1b0f5b8231c7",
+          "source_span": {
+            "start": 0,
+            "end": 45
+          },
+          "assertions": [
+            {
+              "span": {
+                "start": 17,
+                "end": 26
+              },
+              "operation": "cell",
+              "cells": [
+                {
+                  "row_index": 0,
+                  "column_index": 1
+                }
+              ],
+              "unit": "usd_cents"
+            }
+          ],
+          "labels": []
+        },
+        {
+          "id": "cb29874a-a310-4eb0-a1ee-d0b2925b0e09",
+          "run_id": "a46359ce-0003-4946-8fa6-87a6ee391306",
+          "text": "West revenue was 1,900,000 cents in June 2025.",
+          "type": "numeric",
+          "referenced_cells": [
+            {
+              "row_index": 1,
+              "column_index": 1
+            }
+          ],
+          "linked_query": "f9a60ee8-3d86-4fd4-8de2-1b0f5b8231c7",
+          "source_span": {
+            "start": 46,
+            "end": 92
+          },
+          "assertions": [
+            {
+              "span": {
+                "start": 17,
+                "end": 26
+              },
+              "operation": "cell",
+              "cells": [
+                {
+                  "row_index": 1,
+                  "column_index": 1
+                }
+              ],
+              "unit": "usd_cents"
+            }
+          ],
+          "labels": []
+        },
+        {
+          "id": "dfc1b6f0-3e0e-4757-a46e-a60609febe4c",
+          "run_id": "a46359ce-0003-4946-8fa6-87a6ee391306",
+          "text": "The drop was caused by pricing.",
+          "type": "causal",
+          "referenced_cells": [],
+          "linked_query": "f9a60ee8-3d86-4fd4-8de2-1b0f5b8231c7",
+          "source_span": {
+            "start": 93,
+            "end": 124
+          },
+          "assertions": [],
+          "labels": []
+        }
+      ],
+      "verdicts": [
+        {
+          "claim_id": "631ca69f-5cac-4800-9b97-aa13ca67ddc2",
+          "tier": 1,
+          "status": "supported",
+          "confidence": 1.0,
+          "reason": "Numeric bindings, units and cited context match; semantic judgement is pending",
+          "evidence_refs": [
+            {
+              "query_id": "f9a60ee8-3d86-4fd4-8de2-1b0f5b8231c7",
+              "cell": {
+                "row_index": 0,
+                "column_index": 1
+              }
+            },
+            {
+              "query_id": "fe3764e4-b38a-4587-8de8-008177f7b385",
+              "cell": null
+            }
+          ]
+        },
+        {
+          "claim_id": "cb29874a-a310-4eb0-a1ee-d0b2925b0e09",
+          "tier": 1,
+          "status": "contradicted",
+          "confidence": 1.0,
+          "reason": "A numeric mention differs from its cited value at the displayed precision",
+          "evidence_refs": [
+            {
+              "query_id": "f9a60ee8-3d86-4fd4-8de2-1b0f5b8231c7",
+              "cell": {
+                "row_index": 1,
+                "column_index": 1
+              }
+            }
+          ]
+        },
+        {
+          "claim_id": "dfc1b6f0-3e0e-4757-a46e-a60609febe4c",
+          "tier": 1,
+          "status": "unverifiable",
+          "confidence": 0.0,
+          "reason": "SQL and numeric matching cannot establish causality",
+          "evidence_refs": []
+        }
+      ],
+      "claim_review_error": null
+    }
+  },
+  "omission_failure": {
+    "database": "real_postgresql",
+    "persisted_and_reloaded": true,
+    "whole_narrative_retained": true,
+    "analysis": {
+      "run": {
+        "id": "ef9f255c-3bd4-41ea-8559-fb990399a11d",
+        "question": "Compare West completed-order revenue in May and June 2025.",
+        "dataset": "synthetic_ecommerce",
+        "status": "completed",
+        "created_at": "2026-12-05T07:49:37.308749Z"
+      },
+      "queries": [
+        {
+          "id": "17cbb5d2-1519-4d2b-a58f-4d465b23dc03",
+          "run_id": "ef9f255c-3bd4-41ea-8559-fb990399a11d",
+          "role": "primary",
+          "sql": "\n        SELECT TO_CHAR(o.ordered_at AT TIME ZONE 'UTC', 'YYYY-MM') AS month,\n               SUM(o.total_cents) AS revenue_cents FROM orders o JOIN regions r ON r.id=o.region_id\n        WHERE o.status='completed' AND r.name='West'\n          AND o.ordered_at >= '2025-05-01T00:00:00Z' AND o.ordered_at < '2025-07-01T00:00:00Z'\n        GROUP BY 1 ORDER BY 1\n    ",
+          "executed_sql": "SELECT * FROM (SELECT TO_CHAR(o.ordered_at AT TIME ZONE 'UTC', 'YYYY-MM') AS month, SUM(o.total_cents) AS revenue_cents FROM analytics_synthetic.orders AS o JOIN analytics_synthetic.regions AS r ON r.id = o.region_id WHERE o.status = 'completed' AND r.name = 'West' AND o.ordered_at >= '2025-05-01T00:00:00Z' AND o.ordered_at < '2025-07-01T00:00:00Z' GROUP BY 1 ORDER BY 1) AS \"_verity_result\" LIMIT 1001",
+          "result_columns": [
+            "month",
+            "revenue_cents"
+          ],
+          "result_rows": [
+            [
+              "2025-05",
+              "2400000"
+            ],
+            [
+              "2025-06",
+              "1800000"
+            ]
+          ],
+          "row_count": 2,
+          "runtime_ms": 74.83029994182289,
+          "error": null,
+          "truncated": false
+        },
+        {
+          "id": "788436fd-0c8e-4068-b5e5-20529c4d9381",
+          "run_id": "ef9f255c-3bd4-41ea-8559-fb990399a11d",
+          "role": "rederived",
+          "sql": "\n        SELECT TO_CHAR(o.ordered_at AT TIME ZONE 'UTC', 'YYYY-MM') AS month,\n               SUM(o.total_cents) AS revenue_cents FROM orders o JOIN regions r ON r.id=o.region_id\n        WHERE o.status='completed' AND r.name='West'\n          AND o.ordered_at >= '2025-05-01T00:00:00Z' AND o.ordered_at < '2025-07-01T00:00:00Z'\n        GROUP BY 1 ORDER BY 1\n    ",
+          "executed_sql": "SELECT * FROM (SELECT TO_CHAR(o.ordered_at AT TIME ZONE 'UTC', 'YYYY-MM') AS month, SUM(o.total_cents) AS revenue_cents FROM analytics_synthetic.orders AS o JOIN analytics_synthetic.regions AS r ON r.id = o.region_id WHERE o.status = 'completed' AND r.name = 'West' AND o.ordered_at >= '2025-05-01T00:00:00Z' AND o.ordered_at < '2025-07-01T00:00:00Z' GROUP BY 1 ORDER BY 1) AS \"_verity_result\" LIMIT 1001",
+          "result_columns": [
+            "month",
+            "revenue_cents"
+          ],
+          "result_rows": [
+            [
+              "2025-05",
+              "2400000"
+            ],
+            [
+              "2025-06",
+              "1800000"
+            ]
+          ],
+          "row_count": 2,
+          "runtime_ms": 72.6719000376761,
+          "error": null,
+          "truncated": false
+        }
+      ],
+      "narrative": {
+        "text": "West revenue was 2,400,000 cents in May 2025. West revenue was 1,900,000 cents in June 2025. The drop was caused by pricing.",
+        "caveats": [
+          "Scripted fixture; semantic judgement is pending."
+        ]
+      },
+      "error": null,
+      "provider_mode": "fixture",
+      "verification_status": "claim_checks_failed",
+      "claims": [
+        {
+          "id": "9064298a-809a-4d0b-bb0d-abc5216b29b9",
+          "run_id": "ef9f255c-3bd4-41ea-8559-fb990399a11d",
+          "text": "West revenue was 2,400,000 cents in May 2025. West revenue was 1,900,000 cents in June 2025. The drop was caused by pricing.",
+          "type": "other",
+          "referenced_cells": [],
+          "linked_query": "17cbb5d2-1519-4d2b-a58f-4d465b23dc03",
+          "source_span": {
+            "start": 0,
+            "end": 124
+          },
+          "assertions": [],
+          "labels": []
+        }
+      ],
+      "verdicts": [
+        {
+          "claim_id": "9064298a-809a-4d0b-bb0d-abc5216b29b9",
+          "tier": 1,
+          "status": "unverifiable",
+          "confidence": 0.0,
+          "reason": "claim_extraction_failed: narrative retained as an unverifiable fallback",
+          "evidence_refs": []
+        }
+      ],
+      "claim_review_error": "claim_extraction_failed: narrative retained as an unverifiable fallback"
+    }
+  }
+}

@@ -182,9 +182,9 @@ three outcome-control alerts. That figure tests pipeline comparison, not live
 LLM reasoning. Live model validation remains deferred as requested. A deliberate
 shared-wrong-result unit test preserves the comparator's known blind spot.
 
-Implementation records query-level risk assessments only. Claim extraction,
-claim ledger verdicts, retry feedback, and action gating remain later work.
-The Phase 2 analyst still returns unverified drafts.
+At the Phase 3 checkpoint, implementation recorded query-level risk assessments
+only. Claim extraction and verdict persistence are added in Phase 4 below;
+retry feedback and action gating remain later work.
 
 Final validation: 313 tests passed with live PostgreSQL enabled, including 16
 PostgreSQL integration tests. Lint, formatting, and diff whitespace checks passed.
@@ -193,12 +193,51 @@ Review [the Tier 1 guide](tier1.md) and [complete benchmark evidence](tier1-benc
 Phase 3 implementation and fixture-assisted benchmark are ready for review before
 Phase 4. No changes have been staged, committed, or pushed by the implementation assistant.
 
+## Phase 4: Claim extraction and the ledger
+
+- [x] Step 1: Structured claim extraction with typed atomic drafts, verbatim spans,
+  numeric/label bindings, application-assigned identity, and full narrative coverage checks.
+- [x] Step 2: 20 handwritten paragraphs with 21 annotated expected claims and
+  fixture extraction contract tests. Live prompt reliability validation remains deferred.
+- [x] Step 3: Decimal-safe numeric matching with explicit citations, units, rounding,
+  currency scaling, exact counts, ratios, changes, context, and conservative abstention.
+- [x] Step 4: Atomic private claim/verdict snapshots, complete verdict coverage,
+  re-derived query evidence, sanitized fallback, idempotent review, and CLI reload.
+
+The user continues to defer live model validation. Scripted HTTP extraction
+responses match the annotated text, types, spans, and bindings in all 20 cases.
+The numeric matcher produces 11 supported, three contradicted, and seven
+unverifiable verdicts from hand-authored result fixtures. Query checks in these
+isolated matcher cases are assumed passing. These results measure contracts and
+numeric logic, not live extraction accuracy or prompt reliability.
+
+Separate full runs execute primary and re-derived SQL against actual PostgreSQL.
+The saved demo includes a supported May revenue claim, a deliberately incorrect
+June amount marked contradicted, and an unverifiable pricing cause. Every claim
+has one verdict and reloads with its evidence. Omitting the causal sentence fails
+coverage and saves the whole narrative as an unverifiable fallback instead.
+
+Integration checks cover atomic rollback of invalid cross-run references,
+stale narratives, provider-mode separation, missing verdicts, bad cells,
+provider failure, repeated-review behavior, and analytics-role denial on all
+three new tables. Supported records represent mechanical numeric evidence;
+statistical and semantic verification remain Phase 5 work. No action gate exists.
+
+Final validation: 373 tests passed with live PostgreSQL enabled, including 28
+PostgreSQL integration tests. Lint, formatting, dependency, and diff whitespace
+checks passed. No additional dependencies were introduced.
+
+Review [the claim guide](claims.md) and [acceptance evidence](phase4-validation.json).
+Phase 4 implementation and fixture acceptance are complete. Live extraction
+quality and prompt iteration remain deferred by user choice. Awaiting user review
+before Phase 5. No changes were staged, committed, or pushed by the implementation assistant.
+
 ## Remaining phases
 
 - [x] Phase 1: Synthetic data, planted truths, public dataset, and read-only database role.
 - [x] Phase 2: Analyst agent, sandboxed executor, and run/query persistence (fixture acceptance).
 - [x] Phase 3: Tier 1 verifiers and measured benchmark (live-model reasoning deferred).
-- [ ] Phase 4: Claim extraction, numeric matching, and claim/verdict ledger.
+- [x] Phase 4: Claim extraction, numeric matching, and claim/verdict ledger (fixture acceptance).
 - [ ] Phase 5: Statistical checks, independent LLM judge, and tier routing.
 - [ ] Phase 6: Retry loop with every attempt recorded.
 - [ ] Phase 7: Action drafting, risk gates, adversarial checks, outbox, and approvals.

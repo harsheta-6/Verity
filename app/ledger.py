@@ -1,5 +1,6 @@
 """State-writer persistence, isolated from the analytics credential."""
 
+from hashlib import sha256
 from importlib.resources import files
 from uuid import UUID
 
@@ -132,7 +133,7 @@ class Ledger:
             with self._connect() as connection:
                 with connection.cursor(row_factory=dict_row) as cursor:
                     row = cursor.execute(
-                        "SELECT * FROM verity.runs WHERE id=%s", (run_id,)
+                        "SELECT * FROM verity.runs WHERE id=%s FOR SHARE", (run_id,)
                     ).fetchone()
                     if row is None:
                         return None
@@ -144,6 +145,30 @@ class Ledger:
                     """,
                         (run_id,),
                     ).fetchall()
+                    claims, verdicts, review_error = [], [], None
+                    if row["verification_status"] != "not_run":
+                        claims = [
+                            item["record"]
+                            for item in cursor.execute(
+                                "SELECT record FROM verity.claims "
+                                "WHERE run_id=%s ORDER BY position",
+                                (run_id,),
+                            ).fetchall()
+                        ]
+                        verdicts = [
+                            item["record"]
+                            for item in cursor.execute(
+                                """
+                            SELECT v.record FROM verity.verdicts v
+                            JOIN verity.claims c ON c.id=v.claim_id
+                            WHERE v.run_id=%s ORDER BY c.position
+                        """,
+                                (run_id,),
+                            ).fetchall()
+                        ]
+                        review_error = cursor.execute(
+                            "SELECT error FROM verity.claim_reviews WHERE run_id=%s", (run_id,)
+                        ).fetchone()["error"]
         except psycopg.Error:
             raise LedgerError("Saved analysis could not be read") from None
         return AnalysisResult(
@@ -153,4 +178,154 @@ class Ledger:
             error=row["error"],
             provider_mode=row["provider_mode"],
             verification_status=row["verification_status"],
+            claims=claims,
+            verdicts=verdicts,
+            claim_review_error=review_error,
         )
+
+    def get_review(self, run_id: UUID):
+        from app.claims.contracts import ClaimReview
+
+        analysis = self.get(run_id)
+        if analysis is None or analysis.verification_status == "not_run":
+            return None
+        try:
+            with self._connect() as connection:
+                with connection.cursor(row_factory=dict_row) as cursor:
+                    row = cursor.execute(
+                        "SELECT * FROM verity.claim_reviews WHERE run_id=%s", (run_id,)
+                    ).fetchone()
+        except psycopg.Error:
+            raise LedgerError("Claim review could not be read") from None
+        return ClaimReview(
+            **row,
+            claims=analysis.claims,
+            verdicts=analysis.verdicts,
+            rederived=next(
+                (query for query in analysis.queries if query.role == "rederived"), None
+            ),
+        )
+
+    def save_review(self, review) -> None:
+        from app.agents.extractor import audit_coverage
+        from app.claims.contracts import ClaimReview
+
+        review = ClaimReview.model_validate(review.model_dump())
+        try:
+            with self._connect() as connection:
+                run = connection.execute(
+                    """
+                    SELECT status, narrative, verification_status, provider_mode
+                    FROM verity.runs WHERE id=%s FOR UPDATE
+                """,
+                    (review.run_id,),
+                ).fetchone()
+                if run is None or run[0] != "completed" or run[2] != "not_run":
+                    raise LedgerError("Claim reviews require an unreviewed completed analysis")
+                if run[3] != review.extraction_mode:
+                    raise LedgerError("Review provider mode differs from its analysis")
+                if sha256(run[1]["text"].encode()).hexdigest() != review.narrative_sha256:
+                    raise LedgerError("Narrative changed since claim extraction")
+                audit_coverage(run[1]["text"], review.claims)
+                records = connection.execute(
+                    """
+                    SELECT id, role, result_columns, result_rows, error FROM verity.query_records
+                    WHERE run_id=%s
+                """,
+                    (review.run_id,),
+                ).fetchall()
+                by_id = {row[0]: row for row in records}
+                if (
+                    review.primary_query_id not in by_id
+                    or by_id[review.primary_query_id][1] != "primary"
+                ):
+                    raise LedgerError("Primary query does not belong to this run")
+                if review.rederived is not None:
+                    query = QueryRecord.model_validate(review.rederived.model_dump())
+                    connection.execute(
+                        """
+                        INSERT INTO verity.query_records
+                        (id,run_id,role,sql,executed_sql,result_columns,result_rows,row_count,
+                         runtime_ms,error,truncated) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)
+                    """,
+                        (
+                            query.id,
+                            query.run_id,
+                            query.role,
+                            query.sql,
+                            query.executed_sql,
+                            Jsonb(query.result_columns),
+                            Jsonb(query.result_rows),
+                            query.row_count,
+                            query.runtime_ms,
+                            query.error,
+                            query.truncated,
+                        ),
+                    )
+                    by_id[query.id] = (
+                        query.id,
+                        query.role,
+                        query.result_columns,
+                        query.result_rows,
+                        query.error,
+                    )
+                for claim, verdict in zip(review.claims, review.verdicts, strict=True):
+                    for cell in claim.referenced_cells:
+                        _, _, columns, rows, _ = by_id[claim.linked_query]
+                        if cell.row_index >= len(rows) or cell.column_index >= len(columns):
+                            raise LedgerError("Claim references an unavailable cell")
+                    for reference in verdict.evidence_refs:
+                        if reference.query_id not in by_id:
+                            raise LedgerError("Verdict evidence belongs to another run")
+                        _, _, columns, rows, error = by_id[reference.query_id]
+                        if reference.cell is not None and (
+                            reference.cell.row_index >= len(rows)
+                            or reference.cell.column_index >= len(columns)
+                        ):
+                            raise LedgerError("Verdict references an unavailable cell")
+                        if verdict.status == "supported" and error:
+                            raise LedgerError("Failed query evidence cannot support a verdict")
+                connection.execute(
+                    """
+                    INSERT INTO verity.claim_reviews VALUES (%s,%s,%s,%s,%s,%s,%s)
+                """,
+                    (
+                        review.run_id,
+                        review.primary_query_id,
+                        review.narrative_sha256,
+                        review.extraction_mode,
+                        review.status,
+                        None
+                        if review.assessment is None
+                        else Jsonb(review.assessment.model_dump(mode="json")),
+                        review.error,
+                    ),
+                )
+                for position, (claim, verdict) in enumerate(
+                    zip(review.claims, review.verdicts, strict=True)
+                ):
+                    connection.execute(
+                        "INSERT INTO verity.claims VALUES (%s,%s,%s,%s,%s)",
+                        (
+                            claim.id,
+                            review.run_id,
+                            claim.linked_query,
+                            position,
+                            Jsonb(claim.model_dump(mode="json")),
+                        ),
+                    )
+                    connection.execute(
+                        "INSERT INTO verity.verdicts VALUES (%s,%s,%s)",
+                        (claim.id, review.run_id, Jsonb(verdict.model_dump(mode="json"))),
+                    )
+                connection.execute(
+                    "UPDATE verity.runs SET verification_status=%s WHERE id=%s",
+                    (
+                        "mechanical_claims_checked"
+                        if review.status == "complete"
+                        else "claim_checks_failed",
+                        review.run_id,
+                    ),
+                )
+        except psycopg.Error:
+            raise LedgerError("Claim review could not be saved atomically") from None

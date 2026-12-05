@@ -123,3 +123,26 @@ or run a verifier. See the contract tests for linked records and invalid inputs.
 
 Pydantic references: [models](https://docs.pydantic.dev/latest/concepts/models/)
 and [validators](https://docs.pydantic.dev/latest/concepts/validators/).
+
+## Phase 4 extraction and review contracts
+
+`TextSpan` uses nonempty zero-based character offsets with an exclusive end.
+`ClaimDraft` adds a required source span, numeric assertions, and optional label
+bindings; `ExtractedClaims` contains 1–100 drafts. A numeric assertion binds an
+exact mention span to one cell or two arithmetic operands and an explicit unit.
+The application assigns UUIDs and query identity when converting drafts into claims.
+Older `Claim` construction remains compatible; source spans and assertions are
+optional at the general contract boundary and required where the review needs them.
+
+`ClaimReview` is the complete mechanical snapshot: run/query identity, narrative
+SHA-256, provider mode, ordered claims/verdicts, optional re-derived query and
+Tier 1 assessment, and a sanitized failure. It requires exactly one aligned verdict
+per claim. Supported records require numeric bindings, matching cell references,
+and passing query checks. The ledger enforces actual narrative coverage, ownership,
+cell bounds, and atomic persistence.
+
+`AnalysisResult` exposes saved `claims`, `verdicts`, and `claim_review_error`.
+Its status is `not_run`, `mechanical_claims_checked`, or `claim_checks_failed`.
+Mechanical completion can include contradicted/unverifiable claims and does not
+authorize actions. See [the claim guide](claims.md) for precision, units, fallback
+behavior, and the boundary between numeric checks and later semantic verification.

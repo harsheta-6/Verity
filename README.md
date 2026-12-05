@@ -19,7 +19,10 @@ Phase 3 adds Tier 1 query checks and a 32-question mutation benchmark. Model-fre
 checks catch 54/68 answer-changing faults (79.41%) on this corpus. They raise
 three alerts on 45 correct-outcome controls (6.67%); clean references alone have
 zero alerts in 32 cases. Clean-query fixtures bring catch rate to 100%, which
-does not measure live LLM reasoning. Claim verification and the UI are pending.
+does not measure live LLM reasoning. Phase 4 adds structured claim extraction,
+numeric evidence checks, and atomic claim/verdict storage. Its 20-paragraph
+acceptance uses scripted model responses; live extraction accuracy remains deferred.
+Statistical/semantic verification and the UI are pending.
 See [the progress checklist](docs/progress.md) for the review checkpoints.
 
 ## Local setup (PowerShell)
@@ -145,6 +148,19 @@ separating answer-changing faults from unchanged-result controls. Review
 [the Tier 1 guide](docs/tier1.md) and [full benchmark evidence](docs/tier1-benchmark.json)
 for component/per-mutation metrics, known misses, and the fixture-only re-derivation
 scope. The Phase 2 analyst still returns unverified drafts.
+
+## Claim ledger review
+
+```powershell
+.\.venv\Scripts\python.exe -m app analyze --fixture-case claim_ledger_demo --claims
+.\.venv\Scripts\python.exe -m bench.check_phase4 --output docs/phase4-validation.json
+```
+
+The demo executes real PostgreSQL queries and saves a supported numeric claim,
+a deliberately contradicted amount, and an unverifiable causal statement. Use
+`show-run` with its run UUID to reload the claims and evidence. Mechanical numeric
+support does not establish full sentence semantics. See [the claim guide](docs/claims.md)
+and [Phase 4 acceptance evidence](docs/phase4-validation.json) for scope and failure behavior.
 
 ## Checks
 

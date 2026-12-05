@@ -23,6 +23,9 @@ def add_commands(parser) -> None:
     analyze.add_argument("--question")
     analyze.add_argument("--dataset", choices=sorted(DATASETS))
     analyze.add_argument("--fixture-case", help="Run a named scripted fixture without a model API")
+    analyze.add_argument(
+        "--claims", action="store_true", help="Extract and save mechanical verdicts"
+    )
     show = commands.add_parser("show-run", help="Load a saved analysis")
     show.add_argument("run_id", type=UUID)
     schema = commands.add_parser("schema", help="Inspect prompt-safe dataset metadata")
@@ -31,24 +34,50 @@ def add_commands(parser) -> None:
 
 
 async def _analyze(args, settings, ledger, inspector, executor):
+    from app.agents.extractor import ClaimExtractor
+    from app.agents.rederive import Rederiver
+    from app.claims.service import ClaimReviewer
+    from app.verify.tier1 import Tier1Verifier
+
+    review_provider = None
     if args.fixture_case:
         from bench.phase2_cases import CASE_BY_ID, fixture_provider
 
-        if args.fixture_case not in CASE_BY_ID or args.question is not None:
+        if args.fixture_case == "claim_ledger_demo" and args.claims and args.question is None:
+            from bench.claim_cases import demo_case
+            from bench.claim_cases import fixture_provider as claim_provider
+
+            case, extraction = demo_case()
+            provider = claim_provider(settings, case=case, extraction=extraction)
+            review_provider = claim_provider(settings, case=case, extraction=extraction)
+        elif args.fixture_case in CASE_BY_ID and not args.claims and args.question is None:
+            case = CASE_BY_ID[args.fixture_case]
+            provider = fixture_provider(settings, case)
+        else:
             raise ValueError("Choose a known --fixture-case without --question")
-        case = CASE_BY_ID[args.fixture_case]
         if args.dataset is not None and args.dataset != case.dataset:
             raise ValueError("Fixture dataset does not match --dataset")
-        provider = fixture_provider(settings, case)
         question, dataset_id, mode = case.question, case.dataset, "fixture"
     else:
         if not args.question:
             raise ValueError("Live analysis requires --question")
         provider = ChatCompletionProvider(settings)
+        if args.claims:
+            review_provider = ChatCompletionProvider(settings)
         question, dataset_id, mode = args.question, args.dataset or "synthetic_ecommerce", "live"
     async with provider:
         analyst = Analyst(provider, inspector, executor, ledger, provider_mode=mode)
-        return await analyst.analyze(question, dataset_id)
+        result = await analyst.analyze(question, dataset_id)
+        if args.claims and result.run.status == "completed":
+            async with review_provider:
+                result = await ClaimReviewer(
+                    ClaimExtractor(provider),
+                    Tier1Verifier(Rederiver(review_provider, executor)),
+                    inspector,
+                    ledger,
+                    mode=mode,
+                ).review(result.run.id)
+        return result
 
 
 def run_command(args) -> int:
@@ -101,7 +130,12 @@ def run_command(args) -> int:
                     )
                 )
             print(result.model_dump_json(indent=2))
-            return 0 if result.run.status == "completed" else 1
+            return (
+                0
+                if result.run.status == "completed"
+                and result.verification_status != "claim_checks_failed"
+                else 1
+            )
     except (ValueError, LedgerError, SchemaError, ProviderError) as exc:
         logger.error("command.failed", extra={"error_type": type(exc).__name__})
         message = (

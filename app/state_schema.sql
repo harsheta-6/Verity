@@ -30,3 +30,30 @@ CREATE TABLE IF NOT EXISTS verity.query_records (
 
 CREATE INDEX IF NOT EXISTS query_records_run_idx ON verity.query_records(run_id, recorded_at);
 CREATE INDEX IF NOT EXISTS runs_created_idx ON verity.runs(created_at);
+
+CREATE TABLE IF NOT EXISTS verity.claim_reviews (
+    run_id UUID PRIMARY KEY REFERENCES verity.runs(id),
+    primary_query_id UUID NOT NULL REFERENCES verity.query_records(id),
+    narrative_sha256 TEXT NOT NULL,
+    extraction_mode TEXT NOT NULL CHECK (extraction_mode IN ('fixture', 'live')),
+    status TEXT NOT NULL CHECK (status IN ('complete', 'failed')),
+    assessment JSONB,
+    error TEXT
+);
+
+CREATE TABLE IF NOT EXISTS verity.claims (
+    id UUID PRIMARY KEY,
+    run_id UUID NOT NULL REFERENCES verity.runs(id),
+    query_id UUID NOT NULL REFERENCES verity.query_records(id),
+    position INTEGER NOT NULL CHECK (position >= 0),
+    record JSONB NOT NULL,
+    UNIQUE (id, run_id),
+    UNIQUE (run_id, position)
+);
+
+CREATE TABLE IF NOT EXISTS verity.verdicts (
+    claim_id UUID PRIMARY KEY,
+    run_id UUID NOT NULL,
+    record JSONB NOT NULL,
+    FOREIGN KEY (claim_id, run_id) REFERENCES verity.claims(id, run_id)
+);

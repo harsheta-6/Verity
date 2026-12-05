@@ -174,6 +174,47 @@ class CellReference(Contract):
     column_index: NonNegativeInt
 
 
+class TextSpan(Contract):
+    start: NonNegativeInt
+    end: NonNegativeInt
+
+    @model_validator(mode="after")
+    def nonempty(self) -> Self:
+        if self.end <= self.start:
+            raise ValueError("Text spans must be nonempty")
+        return self
+
+
+class NumericAssertion(Contract):
+    span: TextSpan
+    operation: Literal["cell", "difference", "percent_change", "ratio_percent"] = "cell"
+    cells: list[CellReference] = Field(min_length=1, max_length=2)
+    unit: Literal["number", "count", "percent", "percentage_points", "usd", "usd_cents", "eur"]
+
+    @model_validator(mode="after")
+    def operand_count(self) -> Self:
+        if len(self.cells) != (1 if self.operation == "cell" else 2):
+            raise ValueError("Numeric operation has the wrong number of operands")
+        return self
+
+
+class LabelAssertion(Contract):
+    span: TextSpan
+    cell: CellReference
+
+
+class ClaimDraft(Contract):
+    text: NonBlankText
+    type: ClaimType
+    source_span: TextSpan
+    assertions: list[NumericAssertion] = Field(default_factory=list, max_length=30)
+    labels: list[LabelAssertion] = Field(default_factory=list, max_length=20)
+
+
+class ExtractedClaims(Contract):
+    claims: list[ClaimDraft] = Field(min_length=1, max_length=100)
+
+
 class Claim(Contract):
     id: UUID = Field(default_factory=uuid4)
     run_id: UUID
@@ -181,6 +222,9 @@ class Claim(Contract):
     type: ClaimType
     referenced_cells: list[CellReference] = Field(default_factory=list)
     linked_query: UUID | None = None
+    source_span: TextSpan | None = None
+    assertions: list[NumericAssertion] = Field(default_factory=list)
+    labels: list[LabelAssertion] = Field(default_factory=list)
 
     @model_validator(mode="after")
     def cells_have_query(self) -> Self:
@@ -272,4 +316,9 @@ class AnalysisResult(Contract):
     narrative: NarrativeDraft | None = None
     error: NonBlankText | None = None
     provider_mode: Literal["live", "fixture"]
-    verification_status: Literal["not_run"] = "not_run"
+    verification_status: Literal["not_run", "mechanical_claims_checked", "claim_checks_failed"] = (
+        "not_run"
+    )
+    claims: list[Claim] = Field(default_factory=list)
+    verdicts: list[Verdict] = Field(default_factory=list)
+    claim_review_error: str | None = None
