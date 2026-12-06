@@ -7,7 +7,7 @@ from pydantic import SecretStr
 
 from app.datasets import get_dataset
 from app.sandbox.executor import ResultLimitError, SandboxedExecutor, normalize_cell
-from bench.check_phase2 import REJECTED_SQL
+from bench.check_analysis import REJECTED_SQL
 
 
 @pytest.mark.parametrize("sql", list(REJECTED_SQL.values()), ids=list(REJECTED_SQL))

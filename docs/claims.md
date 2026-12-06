@@ -1,9 +1,9 @@
 # Claim extraction and the ledger
 
-Phase 4 adds optional mechanical claim reviews to completed analyses. Every
+Completed analyses can receive an optional mechanical claim review. Every
 extracted claim receives one verdict and retains its narrative span and query
 references. Statistical and semantic checks are available through the optional
-[Phase 5 router](verification.md), [verified retries](retries.md), and the separate
+[tier router](verification.md), [verified retries](retries.md), and the separate
 [action gate](actions.md).
 `supported` in the mechanical workflow means that numeric bindings passed its
 checks; it does not establish the full meaning of an arbitrary sentence.
@@ -16,7 +16,7 @@ Start the existing database, then run from the repository root:
 .\.venv\Scripts\python.exe -m bench.local_postgres start
 .\.venv\Scripts\python.exe -m app analyze --fixture-case claim_ledger_demo --claims
 .\.venv\Scripts\python.exe -m app show-run REPLACE_WITH_RUN_UUID
-.\.venv\Scripts\python.exe -m bench.check_phase4 --output docs/phase4-validation.json
+.\.venv\Scripts\python.exe -m bench.check_claims
 ```
 
 The demo uses scripted HTTP model responses and actual PostgreSQL queries. It
@@ -33,7 +33,7 @@ rows, claims, and verdict evidence references. References use query UUIDs and
 zero-based row/column indices. A supported verdict cites its numeric cells and
 the re-derived query. `show-run` reloads the same saved data.
 
-Existing Phase 2 fixture commands remain available without `--claims`. The claim
+Existing analysis fixture commands remain available without `--claims`. The claim
 fixture is `claim_ledger_demo`; other scripted analyst fixtures do not have claim
 annotations. A live integration path is implemented as
 `python -m app analyze --question "..." --dataset synthetic_ecommerce --claims`,
@@ -58,7 +58,7 @@ bind entity or period text to result cells.
 Coverage guarantees that text is retained; it cannot prove that a live model split
 every sentence atomically or classified its meaning correctly. Causal types and
 common causal wording always abstain, including when a fixture misclassifies the
-wording as numeric. General semantic checks remain Phase 5 work.
+wording as numeric. General semantic checks are handled by tiered verification.
 
 ## Numeric checks
 
@@ -99,7 +99,7 @@ The state writer creates three private tables: `verity.claim_reviews`,
 `verity.claims`, and `verity.verdicts`. A snapshot stores the narrative SHA-256,
 fixture/live mode, Tier 1 assessment, ordered claims, and one verdict per claim.
 Re-derived query evidence and the review are saved in one transaction. Existing
-Phase 2 analyses and ordinary query transitions remain compatible.
+existing analyses and ordinary query transitions remain compatible.
 
 Saving locks the completed run, checks the narrative hash and provider mode,
 revalidates coverage, identities and cell bounds, rejects cross-run evidence, and
@@ -111,7 +111,7 @@ snapshot. The analytics login cannot read or write these tables.
 calls. Direct attempts to replace a saved snapshot are rejected. Concurrent first
 reviews may race; one saves and the other receives a storage error rather than
 overwriting it. `Ledger.get_review(run_id)` reloads the typed snapshot, including
-its query assessment, for later verification phases.
+its query assessment, for verification.
 
 If extraction is unavailable or violates its contract, the complete narrative is
 saved as one fallback `other` claim with an `unverifiable` verdict. The run keeps
@@ -127,9 +127,9 @@ completion, not overall approval. The CLI returns nonzero for extraction failure
 mixed verdicts remain a successfully completed review. The separate
 [action gate](actions.md) checks eligibility before any simulated release.
 
-## Acceptance evidence and limits
+## Verify the database and limits
 
-[The acceptance report](phase4-validation.json) records 20 handwritten paragraphs
+The claim checks cover 20 handwritten paragraphs
 with 21 expected claims. Scripted extraction responses match their annotated text,
 types, spans and bindings. The matcher produces 11 supported, three contradicted,
 and seven unverifiable verdicts from hand-authored result fixtures. Those cases

@@ -24,9 +24,10 @@ class RetryWorkflow:
             )
         self.analyst, self.reviewer, self.history = analyst, reviewer, history
 
-    async def run(self, question, dataset_id, *, max_retries=2):
+    async def run(self, question, dataset_id, *, max_retries=2, session_id=None):
         dataset = get_dataset(dataset_id)
         session = RetrySession(
+            **({"id": session_id} if session_id is not None else {}),
             question=question,
             dataset=dataset.id,
             provider_mode=self.analyst.provider_mode,
@@ -59,12 +60,14 @@ class RetryWorkflow:
                         self.history.finish, session.id, "exhausted", error="retry_budget_exhausted"
                     )
             except asyncio.CancelledError:
-                await durable(self.history.abort_active, session.id, "retry_cancelled")
-                saved = await asyncio.to_thread(self.history.get, session.id)
-                if saved is not None and saved.session.status == "running":
-                    await durable(
-                        self.history.finish, session.id, "cancelled", error="retry_cancelled"
-                    )
+
+                def settle_cancelled():
+                    self.history.abort_active(session.id, "retry_cancelled")
+                    saved = self.history.get(session.id)
+                    if saved is not None and saved.session.status == "running":
+                        self.history.finish(session.id, "cancelled", error="retry_cancelled")
+
+                await complete_on_cancel(asyncio.to_thread(settle_cancelled))
                 logger.warning("retry.cancelled")
                 raise
             except Exception as exc:

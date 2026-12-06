@@ -1,6 +1,6 @@
 # Synthetic e-commerce generator
 
-Phase 1 defines six synthetic tables, a reproducible generator, a full public
+The benchmark defines six synthetic tables, a reproducible generator, a full public
 dataset import, and restricted PostgreSQL access. The schema is in `schema.sql`;
 generation and export are in `generate.py`. See the
 [data dictionary and ground-truth key](../docs/data-dictionary.md) and
@@ -76,16 +76,15 @@ This mode omits PostgreSQL schema setup and enables SQLite foreign keys. It is a
 local generator check. Full acceptance uses the real PostgreSQL connection:
 
 ```powershell
-.\.venv\Scripts\python.exe -m bench.check_phase1
+.\.venv\Scripts\python.exe -m bench.check_database
 .\.venv\Scripts\python.exe -m pytest --postgres -q
 ```
 
 `public_data.py` fetches the pinned UCI archive and parses its complete CSV.
 `database.py` loads both datasets and provisions the state/data/reader roles.
 `ground_truth.py` contains plain PostgreSQL queries for each planted truth.
-`check_phase1.py` checks the truths, public import provenance, write denial,
-role isolation, and timeout. The saved [report](../docs/phase1-validation.json)
-records actual PostgreSQL results.
+`check_database.py` checks the truths, public import provenance, write denial,
+role isolation, and timeout. The command writes actual PostgreSQL results under `.local/validation/database.json`.
 
 ## Tier 1 mutation benchmark
 

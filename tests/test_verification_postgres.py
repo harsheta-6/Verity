@@ -10,8 +10,8 @@ from app.ledger import Ledger, LedgerError
 from app.models import EvidenceReference
 from app.verify.routing_models import OutlierCheck
 from app.verify.statistical_models import OutlierRule
-from bench.check_phase5 import full_review, semantic_corpus, statistical_corpus
-from bench.phase5_cases import statistical_cases
+from bench.check_verification import full_review, semantic_corpus, statistical_corpus
+from bench.verification_cases import statistical_cases
 
 pytestmark = pytest.mark.postgres
 

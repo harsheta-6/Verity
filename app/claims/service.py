@@ -3,6 +3,7 @@ import logging
 from hashlib import sha256
 
 from app.agents.extractor import ClaimExtractor, ExtractionError
+from app.async_tasks import complete_on_cancel
 from app.claims.contracts import ClaimReview
 from app.datasets import get_dataset
 from app.ledger import Ledger, LedgerError
@@ -98,6 +99,6 @@ class ClaimReviewer:
                 statistical_queries=statistical_queries,
                 error=error,
             )
-            await asyncio.to_thread(self.ledger.save_review, review)
+            await complete_on_cancel(asyncio.to_thread(self.ledger.save_review, review))
             logger.info("claims.review.completed")
             return await asyncio.to_thread(self.ledger.get, run_id)

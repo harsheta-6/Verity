@@ -15,8 +15,8 @@ from app.actions.store import ActionConflict, ActionStore
 from app.config import get_settings
 from app.ledger import Ledger
 from app.logging import configure_logging
-from bench.check_phase6 import run_case
-from bench.phase7_cases import action_provider
+from bench.action_cases import action_provider
+from bench.check_retries import run_case
 
 
 @asynccontextmanager
@@ -150,7 +150,6 @@ async def check(settings):
         if opposed.outbox.state != "blocked" or opposed.adversarial.outcome != "concerns":
             raise AssertionError("Adversarial concern did not block release")
     return {
-        "phase": 7,
         "passed": True,
         "checked_at": datetime.now(UTC).isoformat(),
         "model_mode": "scripted_http_fixture",
@@ -174,7 +173,7 @@ async def check(settings):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--output", type=Path, default=Path("docs/phase7-validation.json"))
+    parser.add_argument("--output", type=Path, default=Path(".local/validation/actions.json"))
     args = parser.parse_args(argv)
     configure_logging("WARNING")
     report = asyncio.run(check(get_settings()))

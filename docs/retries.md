@@ -1,6 +1,6 @@
 # Verified retries
 
-Phase 6 runs the analyst and verifier repeatedly for the same question and dataset,
+Retry sessions run the analyst and verifier repeatedly for the same question and dataset,
 using saved diagnostics to correct unresolved output. It allows one initial attempt
 and up to two retries. Every attempt has its own run, SQL, results, narrative,
 claims, verdicts and routing trace; previous attempts are preserved.
@@ -13,7 +13,7 @@ With the existing database running:
 .\.venv\Scripts\python.exe -m app analyze --fixture-case retry_west_demo --retry
 .\.venv\Scripts\python.exe -m app show-session REPLACE_WITH_SESSION_UUID
 .\.venv\Scripts\python.exe -m app show-run REPLACE_WITH_ATTEMPT_RUN_UUID
-.\.venv\Scripts\python.exe -m bench.check_phase6
+.\.venv\Scripts\python.exe -m bench.check_retries
 ```
 
 `--retry` includes routed verification. It returns a session and its ordered
@@ -67,7 +67,7 @@ Statistical plans remain trusted server configuration as described in
 [the verification guide](verification.md). Missing evidence is not invented to
 make a retry pass. Success reflects the configured verification policy; it does
 not prove answer completeness or real-model accuracy. The separate
-[Phase 7 action gate](actions.md) only releases actions from eligible evidence.
+[Action gate](actions.md) only releases actions from eligible evidence.
 
 ## Persistence and interruption
 
@@ -91,9 +91,9 @@ than prompts or feedback. Abrupt process termination or a state-store outage can
 leave a recorded session `running`; inspect its history rather than assuming
 success. Automatic crash recovery/resumption is not implemented.
 
-## Acceptance cases
+## Retry behavior
 
-[The acceptance report](phase6-validation.json) records all histories and feedback.
+The retry checks exercise retry histories and feedback; the command writes output under `.local/validation/retries.json`.
 
 | Fixture | Expected outcome | Attempts |
 | --- | --- | ---: |
@@ -106,6 +106,6 @@ success. Automatic crash recovery/resumption is not implemented.
 | `retry_exhausted_demo` | Retain unresolved output after the cap | 3 |
 | `retry_exhausted_demo --max-retries 0` | Retain unresolved initial attempt | 1 |
 
-Successful final totals are checked against independent Phase 1 ground truth.
+Successful final totals are checked against independent independent ground truth.
 Additional tests cover feedback provenance, concurrent reservations, cancellation,
 partial verifier evidence, closed histories, bounded feedback and CLI reload.

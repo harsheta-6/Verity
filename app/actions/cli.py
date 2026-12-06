@@ -59,7 +59,7 @@ async def propose(args, settings, store):
     async with AsyncExitStack() as stack:
         drafter, adversary = None, None
         if args.fixture:
-            from bench.phase7_cases import action_provider
+            from bench.action_cases import action_provider
 
             provider = await stack.enter_async_context(action_provider(settings, "drafter"))
             auditor = await stack.enter_async_context(action_provider(settings, "adversary"))

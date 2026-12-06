@@ -17,7 +17,7 @@ from app.reports.server import make_server
 from app.reports.store import ReportError
 from app.verify.models import ComparisonResult, Tier1Assessment
 from app.verify.numeric import match_claim
-from bench.check_phase8 import PageLinks, check_links
+from bench.check_reports import PageLinks, check_links
 from bench.claim_cases import demo_case
 
 

@@ -140,7 +140,6 @@ def validate(settings: Settings) -> dict:
         version = connection.execute("SHOW server_version").fetchone()[0]
 
     return {
-        "phase": 1,
         "passed": True,
         "checked_at": datetime.now(UTC).isoformat(),
         "postgresql_version": version,
@@ -158,17 +157,16 @@ def validate(settings: Settings) -> dict:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--output", type=Path)
+    parser.add_argument("--output", type=Path, default=Path(".local/validation/database.json"))
     args = parser.parse_args(argv)
     try:
         report = validate(get_settings())
     except (ValueError, AssertionError, psycopg.Error) as exc:
-        print(f"Phase 1 acceptance failed ({type(exc).__name__}); credentials are omitted.")
+        print(f"Database validation failed ({type(exc).__name__}); credentials are omitted.")
         return 1
     rendered = json.dumps(report, indent=2) + "\n"
-    if args.output:
-        args.output.parent.mkdir(parents=True, exist_ok=True)
-        args.output.write_text(rendered, encoding="utf-8")
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    args.output.write_text(rendered, encoding="utf-8")
     print(rendered, end="")
     return 0
 

@@ -124,7 +124,6 @@ async def check(settings):
     completed = await full_run(settings)
     fallback = await full_run(settings, omit_causal=True)
     return {
-        "phase": 4,
         "passed": True,
         "checked_at": datetime.now(UTC).isoformat(),
         "model_mode": "scripted_http_fixture",
@@ -154,7 +153,7 @@ async def check(settings):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--output", type=Path)
+    parser.add_argument("--output", type=Path, default=Path(".local/validation/claims.json"))
     args = parser.parse_args(argv)
     settings = get_settings()
     configure_logging(
@@ -173,12 +172,11 @@ def main(argv=None):
     try:
         report = asyncio.run(check(settings))
     except (AssertionError, ValueError, LedgerError, SchemaError) as exc:
-        print(f"Phase 4 fixture acceptance failed ({type(exc).__name__}); credentials omitted.")
+        print(f"Claim review fixture check failed ({type(exc).__name__}); credentials omitted.")
         return 1
     rendered = json.dumps(report, indent=2) + "\n"
-    if args.output:
-        args.output.parent.mkdir(parents=True, exist_ok=True)
-        args.output.write_text(rendered, encoding="utf-8")
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    args.output.write_text(rendered, encoding="utf-8")
     print(rendered, end="")
     return 0
 

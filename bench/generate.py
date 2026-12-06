@@ -105,7 +105,6 @@ def _budgets(total: int, count: int, rng: random.Random) -> list[int]:
 
 
 def _cart(target: int, rng: random.Random, *, pricing_error: bool) -> list[Row]:
-    # Only the eight planted lines have a unit price different from catalogue.
     lines = []
     remaining = target
     if pricing_error:

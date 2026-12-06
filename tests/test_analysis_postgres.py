@@ -12,7 +12,7 @@ from app.ledger import Ledger, LedgerError
 from app.models import QueryRecord, Run
 from app.sandbox.executor import SandboxedExecutor
 from app.schema import SchemaInspector
-from bench.check_phase2 import check
+from bench.check_analysis import check
 
 pytestmark = pytest.mark.postgres
 SYNTHETIC = get_dataset("synthetic_ecommerce")

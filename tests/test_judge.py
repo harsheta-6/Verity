@@ -9,7 +9,7 @@ from app.config import Settings
 from app.models import Claim
 from app.providers import ProviderUnavailableError
 from bench.claim_cases import claim_cases
-from bench.phase5_cases import judge_provider
+from bench.verification_cases import judge_provider
 
 
 def evidence():

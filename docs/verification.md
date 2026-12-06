@@ -1,9 +1,10 @@
 # Tiered verification
 
-Phase 5 adds an independent semantic judge, conditional routing, and saved traces
-for every claim. Statistical diagnostics remain risk checks, and causal claims
-remain unverifiable. [Phase 6](retries.md) adds verified retries;
-[Phase 7](actions.md) adds gated actions and local outbox simulation.
+The verification pipeline combines mechanical checks, statistical diagnostics,
+conditional routing and an independent semantic judge, with a saved trace for
+each claim. Statistical warnings are risk signals, and causal claims remain
+unverifiable. [Retries](retries.md) provides verified retry sessions;
+[Actions](actions.md) provides gated proposals and local outbox simulation.
 
 ## Review a complete run
 
@@ -13,7 +14,7 @@ With the existing local database running:
 .\.venv\Scripts\python.exe -m app analyze --fixture-case tiered_ledger_demo --verify
 .\.venv\Scripts\python.exe -m app show-run REPLACE_WITH_RUN_UUID
 .\.venv\Scripts\python.exe -m app show-review REPLACE_WITH_RUN_UUID
-.\.venv\Scripts\python.exe -m bench.check_phase5
+.\.venv\Scripts\python.exe -m bench.check_verification
 ```
 
 `--verify` includes extraction and tier routing. The demo uses scripted HTTP model
@@ -52,7 +53,7 @@ needed.
 ## Routing policy
 
 Every claim receives its Tier 1 numeric check, alongside the run's query checks
-and re-derivation comparison. Later stages follow these rules:
+and re-derivation comparison. Routing follows these rules:
 
 1. Causal statements abstain; mechanical contradictions stay contradicted.
 2. Failed, capped, empty, mismatched, flagged, or inconclusive query evidence cannot
@@ -67,7 +68,7 @@ and re-derivation comparison. Later stages follow these rules:
    Simple numeric claims settled earlier skip it.
 
 Formal significance claims abstain: these diagnostics do not supply hypothesis
-tests, p-values, or confidence intervals. Later stages cannot override earlier
+tests, p-values, or confidence intervals. Subsequent checks cannot override earlier
 contradictions or statistical gaps. `routed_claims_checked` records completion,
 including mixed verdicts, and does not authorize actions.
 
@@ -98,7 +99,7 @@ transaction under the completed run's lock. An invalid reference anywhere in an
 intermediate trace rolls back all new review evidence.
 
 The migration adds a `statistical` query role and a default-empty JSON routing
-column. Phase 4 snapshots still load. Analytics retains no state-table access.
+column. existing review snapshots still load. Analytics retains no state-table access.
 Extraction failure keeps the whole-narrative unverifiable fallback. Storage/schema
 errors leave an unreviewed analysis. Retry mode additionally records verifier
 queries as they finish, so an incomplete review can retain its evidence. See
@@ -106,7 +107,7 @@ queries as they finish, so an incomplete review can retain its evidence. See
 
 ## Benchmark results
 
-[The report](phase5-benchmark.json) records every case and its evidence. Different
+The report records every case and its evidence. Different
 corpora are kept separate rather than pooled into one accuracy number:
 
 | Corpus | Result | Added value |
@@ -117,12 +118,12 @@ corpora are kept separate rather than pooled into one accuracy number:
 
 The SQL corpus retains zero alerts on 32 clean references. Including 13 equivalent
 mutations as correct-outcome controls gives three alerts on 45 controls (6.67%),
-unchanged from Phase 3. Those alerts warn about removed requested filters despite
-unchanged answers. Model-free SQL checks still catch 54/68 faults; the 68/68 result
+Those alerts warn about removed requested filters even though the answers remain
+unchanged. Model-free SQL checks still catch 54/68 faults; the 68/68 result
 depends on known-correct re-derivation fixtures.
 
 Statistical cases use existing rows and controlled SELECT expressions, with labels
-checked after diagnostics rather than given to the checks. Acceptance requires no
+checked after diagnostics rather than given to the checks. The benchmark requires no
 increase in existing SQL control alerts, zero alerts on the new safe risk controls,
 and zero false supports in scripted semantic controls. These small control sets
 do not estimate production false-positive rates.
@@ -130,4 +131,4 @@ do not estimate production false-positive rates.
 Judge responses are handwritten expected outputs through the real provider
 adapter. They test isolation, schema validation, routing, policy and persistence.
 They do not measure semantic reasoning accuracy or live prompt-injection resistance.
-Live-model validation remains deferred by user choice.
+Live model reasoning quality has not been measured.

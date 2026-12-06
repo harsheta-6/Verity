@@ -126,3 +126,21 @@ CREATE TABLE IF NOT EXISTS verity.reports (
     record JSONB NOT NULL,
     record_sha256 TEXT NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS verity.api_jobs (
+    id UUID PRIMARY KEY,
+    record JSONB NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS verity.api_events (
+    job_id UUID NOT NULL REFERENCES verity.api_jobs(id),
+    sequence INTEGER NOT NULL CHECK (sequence > 0),
+    record JSONB NOT NULL,
+    PRIMARY KEY (job_id, sequence)
+);
+
+CREATE TABLE IF NOT EXISTS verity.demo_seeds (
+    version INTEGER PRIMARY KEY CHECK (version > 0),
+    job_id UUID NOT NULL UNIQUE REFERENCES verity.api_jobs(id)
+);

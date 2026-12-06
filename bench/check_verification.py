@@ -23,10 +23,10 @@ from app.sandbox.executor import SandboxedExecutor
 from app.schema import SchemaInspector
 from app.verify.router import StatisticsRunner, TierRouter
 from app.verify.tier1 import Tier1Verifier, assess_query
+from bench.analyst_cases import AnalystCase
 from bench.claim_cases import annotation, fixture_provider, number
-from bench.phase2_cases import AnalystCase
-from bench.phase5_cases import demo_case, judge_provider, statistical_cases
 from bench.run import run_benchmark
+from bench.verification_cases import demo_case, judge_provider, statistical_cases
 
 
 async def full_review(settings, statistical_case=None, *, planner=None):
@@ -240,7 +240,6 @@ async def check(settings):
     if not accepted:
         raise AssertionError("New tiers increased false positives or false supports on controls")
     return {
-        "phase": 5,
         "passed": True,
         "checked_at": datetime.now(UTC).isoformat(),
         "database": "real_postgresql",
@@ -297,7 +296,7 @@ async def check(settings):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--output", type=Path, default=Path("docs/phase5-benchmark.json"))
+    parser.add_argument("--output", type=Path, default=Path(".local/validation/verification.json"))
     args = parser.parse_args(argv)
     configure_logging("WARNING")
     report = asyncio.run(check(get_settings()))

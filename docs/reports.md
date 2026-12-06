@@ -1,11 +1,11 @@
 # Ledger reports
 
-Phase 8 renders saved claim reviews into HTML reports and per-claim evidence
+Saved claim reviews render into HTML reports and per-claim evidence
 pages. Rendering makes no model calls and executes no analytics SQL. It reads
 the private state database and preserves the saved results, including warnings,
 failed extraction and unresolved claims.
 
-## Open the acceptance report
+## Open a saved report
 
 From the repository root, with the local PostgreSQL database running:
 
@@ -13,21 +13,21 @@ From the repository root, with the local PostgreSQL database running:
 .\.venv\Scripts\python.exe -m app serve-reports --port 8000
 ```
 
-Open the `path` in [phase8-validation.json](phase8-validation.json) under
-`http://127.0.0.1:8000`. The acceptance example has two supported claims, one
-contradicted June revenue amount and one unverifiable causal explanation.
-The server is already running on port 8000 at this review checkpoint; start it
-again if that process has stopped. Press Ctrl+C in a foreground viewer to stop it.
+Open the report path returned by the check command at
+`http://127.0.0.1:8000`. A scripted example contains supported, contradicted and
+unverifiable claims.
+Start the viewer again if it is not running. Press Ctrl+C in a foreground viewer
+to stop it.
 
 To generate a fresh fixture report and verify its links:
 
 ```powershell
-.\.venv\Scripts\python.exe -m bench.check_phase8
+.\.venv\Scripts\python.exe -m bench.check_reports
 ```
 
-The acceptance command starts a temporary viewer, checks every report/evidence
-link and fragment, and stops that temporary viewer. Its saved report remains in
-PostgreSQL and can be opened through `serve-reports`.
+The check command starts a temporary viewer, checks every report and evidence
+link, then stops the viewer. Saved reports remain in PostgreSQL and can be opened
+through `serve-reports`.
 
 ## Create a report from a run
 
@@ -70,7 +70,7 @@ explanation without inventing replacement facts.
 The page labels scripted fixtures and mechanical-only verification. A supported
 mechanical verdict retains its semantic-verification limitation. Confidence is
 the recorded verifier output, not a measured probability of correctness. Live
-model validation remains deferred by user choice.
+live model reasoning quality has not been measured.
 
 ## Evidence pages
 
@@ -114,23 +114,20 @@ The viewer binds only to `127.0.0.1`, serves GET/HEAD on the two report routes,
 rejects write methods, and never serves filesystem paths. It escapes all ledger
 text, uses a restrictive content security policy with a hashed stylesheet, loads
 no scripts or remote resources, disables framing and caching, and sanitizes
-storage errors. It assumes a trusted local operator. Remote authentication,
-the broader application API/UI, deployment and public sharing belong to later
-phases; do not expose this development viewer as a public server.
+storage errors. It assumes a trusted local operator. Use the protected workspace for operator
+access.
 
 ## Validation
 
 ```powershell
 .\.venv\Scripts\python.exe -m pytest tests/test_reports.py tests/test_reports_postgres.py --postgres -q
-.\.venv\Scripts\python.exe -m bench.check_phase8
+.\.venv\Scripts\python.exe -m bench.check_reports
 ```
 
-The fixture acceptance uses real PostgreSQL with scripted analyst, extraction,
+The fixture check uses real PostgreSQL with scripted analyst, extraction,
 re-derivation and judge outputs. It checks five HTTP pages and all 19 links,
 including fragment targets, reload stability, HEAD metadata and rejected writes.
 Unit/integration checks also cover all verdict styles, HTML injection, invalid
 snapshots, concurrent creation, hash tampering, foreign/missing claims, failed
 extraction, statistical/judge evidence, private-table ACLs and CLI reload.
-These checks establish report behavior, not live model accuracy. Automated
-browser visual review was unavailable at this checkpoint because the browser
-tool failed before opening the page; inspect the local viewer during review.
+These checks establish report behavior, not live model accuracy.

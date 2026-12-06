@@ -1,5 +1,3 @@
-"""Explicit scripted provider fixtures; these do not measure a live model."""
-
 import json
 from dataclasses import dataclass
 

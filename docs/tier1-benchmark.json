@@ -1,11 +1,10 @@
 {
-  "phase": 3,
   "checked_at": "2026-12-05T07:19:38.762497+00:00",
   "tier": 1,
   "database": "real_postgresql",
   "rederivation_mode": "clean_reference_fixture",
   "live_model_validation": "deferred_by_user",
-  "claim_verification": "not_implemented",
+  "claim_verification": "out_of_scope",
   "scope": "Static metrics are model-free; combined metrics use known-correct re-derivation fixtures, not live LLMs.",
   "reference_questions": 32,
   "executed_cases": 113,

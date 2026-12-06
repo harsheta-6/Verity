@@ -7,10 +7,11 @@ import httpx
 from app.config import Settings
 from app.models import ExtractedClaims
 from app.providers import ChatCompletionProvider
+from bench.analyst_cases import CASE_BY_ID
 from bench.claim_cases import annotation, number
-from bench.phase2_cases import CASE_BY_ID
 
 NAMES = (
+    "retry_browser_demo",
     "retry_west_demo",
     "retry_prose_demo",
     "retry_exhausted_demo",
@@ -27,6 +28,12 @@ class RetryFixtures:
             raise ValueError("Unknown retry fixture")
         self.settings, self.name = settings, name
         self.case = replace(CASE_BY_ID["west_revenue"], id=name)
+        if name == "retry_browser_demo":
+            self.case = replace(
+                self.case,
+                question=self.case.question
+                + " Why did it drop, and should we alert the regional lead?",
+            )
         self.requests = []
         self.index = -1
 
@@ -54,14 +61,14 @@ class RetryFixtures:
             return {"sql": self.case.sql}
         if output == "NarrativeDraft" and role == "analyst":
             sentences = []
-            drift = (self.name == "retry_prose_demo" and self.index == 0) or (
-                self.name == "retry_last_attempt_demo" and self.index < 2
-            )
+            drift = (
+                self.name in ("retry_prose_demo", "retry_browser_demo") and self.index == 0
+            ) or (self.name == "retry_last_attempt_demo" and self.index < 2)
             for month, amount in context["query"]["result_rows"]:
                 label = {"2025-05": "May", "2025-06": "June"}[month]
                 value = 1900000 if drift and month == "2025-06" else int(amount)
                 sentences.append(f"West revenue was {value:,} cents in {label} 2025.")
-            if self.name == "retry_causal_demo" and self.index == 0:
+            if self.name in ("retry_causal_demo", "retry_browser_demo") and self.index == 0:
                 sentences.append("The drop was caused by pricing.")
             return {
                 "text": " ".join(sentences),

@@ -14,8 +14,8 @@ from app.actions.store import ActionConflict, ActionError, ActionStore
 from app.config import Settings, get_settings
 from app.ledger import Ledger
 from app.sandbox.executor import SandboxedExecutor
-from bench.check_phase5 import full_review
-from bench.check_phase7 import check, fixture_actions
+from bench.check_actions import check, fixture_actions
+from bench.check_verification import full_review
 
 pytestmark = pytest.mark.postgres
 

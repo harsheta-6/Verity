@@ -1,12 +1,12 @@
 # Statistical checks
 
-Phase 5, Step 1 provides three reusable, model-free checks. Each returns a typed
+Statistical checks provide three reusable, model-free checks. Each returns a typed
 `StatisticalAssessment` with tier `2`, query IDs, evidence references, findings,
 and computed summaries. Decisions are `pass`, `flagged`, or `inconclusive`, scoped
 to `statistical_risk_only`. A pass means that the requested diagnostic found no
 warning; it does not verify a narrative or establish statistical significance.
 
-The [Phase 5 router](verification.md) runs these checks from trusted evidence plans
+The [tier router](verification.md) runs these checks from trusted evidence plans
 when needed. They can also be called directly. Statistical diagnostics alone do
 not establish a claim's meaning or override a mechanical contradiction.
 

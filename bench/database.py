@@ -1,4 +1,4 @@
-"""Provision a dedicated Verity database and load both Phase 1 datasets."""
+"""Provision a dedicated Verity database and load its analytics datasets."""
 
 import argparse
 import hashlib
@@ -27,6 +27,7 @@ DATA_OWNER = "verity_data_owner"
 STATE_OWNER = "verity_owner"
 READER = "verity_analytics"
 SCHEMAS = ("analytics_synthetic", "analytics_public")
+PROVISION_LOCK = 766204093
 
 
 def _credentials(settings: Settings) -> tuple[str, str, str]:
@@ -90,14 +91,17 @@ def _transfer_tables(connection, schema: str) -> None:
     )
 
 
-def initialize(settings: Settings) -> dict:
+def initialize(settings: Settings, *, synthetic_only: bool = False) -> dict:
     admin_url, state_url, reader_url = _credentials(settings)
+    schemas = ("analytics_synthetic",) if synthetic_only else SCHEMAS
     # Fetch and validate before changing any database state.
-    archive = fetch_archive()
-    csv_bytes = csv_from_archive(archive)
-    archive_hash = hashlib.sha256(archive).hexdigest()
-    csv_hash = hashlib.sha256(csv_bytes).hexdigest()
+    if not synthetic_only:
+        archive = fetch_archive()
+        csv_bytes = csv_from_archive(archive)
+        archive_hash = hashlib.sha256(archive).hexdigest()
+        csv_hash = hashlib.sha256(csv_bytes).hexdigest()
     with psycopg.connect(admin_url, connect_timeout=5) as connection:
+        connection.execute("SELECT pg_advisory_xact_lock(%s)", (PROVISION_LOCK,))
         connection.execute("SET LOCAL timezone = 'UTC'")
         _role(connection, DATA_OWNER)
         _role(connection, STATE_OWNER, password=conninfo_to_dict(state_url)["password"])
@@ -149,7 +153,7 @@ def initialize(settings: Settings) -> dict:
                 ),
             )
 
-        if not _exists(connection, "analytics_public"):
+        if not synthetic_only and not _exists(connection, "analytics_public"):
             connection.execute("CREATE SCHEMA analytics_public")
             connection.execute("SET LOCAL search_path TO analytics_public, pg_catalog")
             connection.execute(files("bench").joinpath("public_schema.sql").read_text("utf-8"))
@@ -190,7 +194,7 @@ def initialize(settings: Settings) -> dict:
                 ),
             )
 
-        for schema in SCHEMAS:
+        for schema in schemas:
             _transfer_tables(connection, schema)
             connection.execute(
                 sql.SQL("REVOKE ALL ON SCHEMA {} FROM PUBLIC, {}").format(
@@ -225,7 +229,8 @@ def initialize(settings: Settings) -> dict:
             "ALTER ROLE verity_analytics SET idle_in_transaction_session_timeout = '10s'"
         )
         connection.execute("ALTER ROLE verity_analytics SET search_path = pg_catalog")
-        connection.execute("ANALYZE analytics_public.contacts")
+        if not synthetic_only:
+            connection.execute("ANALYZE analytics_public.contacts")
         registry = connection.execute(
             "SELECT dataset_id, row_count FROM verity.dataset_registry ORDER BY dataset_id"
         ).fetchall()
@@ -233,9 +238,11 @@ def initialize(settings: Settings) -> dict:
 
 
 def main(argv: list[str] | None = None) -> int:
-    argparse.ArgumentParser(description=__doc__).parse_args(argv)
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--synthetic-only", action="store_true", help="Skip the UCI dataset import")
+    args = parser.parse_args(argv)
     try:
-        result = initialize(get_settings())
+        result = initialize(get_settings(), synthetic_only=args.synthetic_only)
     except (ValueError, psycopg.Error) as exc:
         print(f"Dataset setup failed ({type(exc).__name__}); credentials are omitted.")
         return 1

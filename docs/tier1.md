@@ -1,13 +1,13 @@
-# Phase 3: Tier 1 verification and mutation benchmark
+# Tier 1 verification and mutation benchmark
 
-Phase 3 adds query-level risk linting, result sanity checks, a clean-context
+Tier 1 provides query-level risk linting, result sanity checks, a clean-context
 re-derivation agent, and result comparison. It also provides a reproducible
 PostgreSQL benchmark with 32 reference questions and independently stated answers.
-Claim extraction, claim verdicts, and verification-driven retries are later phases.
+Claim extraction, claim verdicts, and verification-driven retries are described in the [claim review](claims.md), [verification](verification.md), and [retry](retries.md) guides.
 
 ## Run the benchmark
 
-With the Phase 1 database running:
+With the local database running:
 
 ```powershell
 .\.venv\Scripts\python.exe -m bench.run
@@ -129,10 +129,8 @@ match. Errors, truncation, empty results, and invalid numeric contracts abstain.
 they do not prove a claim contradicted. Every assessment is explicitly scoped
 to `query_checks_only`. Matching queries do not verify narrative claims.
 
-The Phase 2 `analyze` command remains an unverified drafting workflow. This phase
-exposes the reusable verifier and benchmark; claim-level ledger integration is
-Phase 4. It does not change completed analyses into verified reports or authorize
-actions.
+The `analyze` command can run with or without claim verification. Query-level
+verification alone does not verify narrative claims or authorize actions.
 
 ## Benchmark integrity and regression checks
 

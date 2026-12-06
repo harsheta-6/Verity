@@ -23,8 +23,8 @@ from app.sandbox.executor import SandboxedExecutor
 from app.schema import SchemaInspector
 from app.verify.router import StatisticsRunner, TierRouter
 from app.verify.tier1 import Tier1Verifier
-from bench.phase5_cases import judge_provider
-from bench.phase6_cases import RetryFixtures
+from bench.retry_cases import RetryFixtures
+from bench.verification_cases import judge_provider
 
 
 @asynccontextmanager
@@ -89,7 +89,7 @@ async def check(settings):
             final = result.attempts[-1].analysis
             primary = next(query for query in final.queries if query.role == "primary")
             if primary.result_rows != [["2025-05", "2400000"], ["2025-06", "1800000"]]:
-                raise AssertionError("Corrected result failed independent Phase 1 ground truth")
+                raise AssertionError("Corrected result failed independent dataset ground truth")
         cases.append(
             {
                 "case": name,
@@ -112,7 +112,6 @@ async def check(settings):
             }
         )
     return {
-        "phase": 6,
         "passed": True,
         "checked_at": datetime.now(UTC).isoformat(),
         "model_mode": "scripted_http_fixture",
@@ -126,7 +125,7 @@ async def check(settings):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--output", type=Path, default=Path("docs/phase6-validation.json"))
+    parser.add_argument("--output", type=Path, default=Path(".local/validation/retries.json"))
     args = parser.parse_args(argv)
     configure_logging("WARNING")
     report = asyncio.run(check(get_settings()))

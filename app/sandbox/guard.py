@@ -6,7 +6,6 @@ from sqlglot.optimizer.scope import traverse_scope
 
 from app.datasets import Dataset
 
-# Review new AST node types before expanding this allowlist.
 ALLOWED_NODES = frozenset(
     """
 Select With CTE Subquery Table TableAlias Identifier Column Alias From Join

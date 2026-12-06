@@ -1,4 +1,5 @@
 import asyncio
+import json
 import logging
 import math
 import random
@@ -11,6 +12,7 @@ from typing import Any, Protocol, Self, TypeVar
 import httpx
 from pydantic import BaseModel, ValidationError
 
+from app.cache import model_cache, secret_scope
 from app.config import Settings
 
 T = TypeVar("T", bound=BaseModel)
@@ -39,12 +41,12 @@ class RateLimitError(ProviderError):
 
 
 class MalformedOutputError(ProviderError):
-    message = "Model output was incomplete, malformed, or failed schema validation."
+    message = "Model returned invalid structured output. Retry or check the model's schema support."
     retryable = True
 
 
 class ProviderTimeoutError(ProviderError):
-    message = "Model provider request timed out."
+    message = "Model provider request timed out. Retry or check the provider's availability."
     retryable = True
 
 
@@ -102,12 +104,22 @@ class ChatCompletionProvider:
         settings: Settings,
         *,
         transport: httpx.AsyncBaseTransport | None = None,
+        purpose: str | None = None,
         sleep: Callable[[float], Awaitable[None]] = asyncio.sleep,
         random_value: Callable[[], float] = random.random,
     ) -> None:
         if settings.model_api_key is None:
             raise ProviderConfigurationError(attempts=0)
         self._settings = settings
+        self._cache_scope = (
+            (
+                str(settings.model_base_url),
+                purpose,
+                secret_scope(settings.model_api_key.get_secret_value()),
+            )
+            if purpose is not None
+            else None
+        )
         self._sleep = sleep
         self._random_value = random_value
         self._client = httpx.AsyncClient(
@@ -177,6 +189,17 @@ class ChatCompletionProvider:
             }
 
         operation = "structured" if output_model is not None else "complete"
+        cache_key = None
+        if self._cache_scope is not None:
+            payload_hash = secret_scope(json.dumps(payload, sort_keys=True, separators=(",", ":")))
+            cache_key = self._cache_scope + (operation, payload_hash)
+            cached = model_cache.get(cache_key)
+            if cached is not None:
+                try:
+                    return output_model.model_validate_json(cached) if output_model else cached
+                except ValidationError:
+                    # A locally changed validator must be able to reject an older entry.
+                    pass
         for attempt in range(1, self._settings.model_max_attempts + 1):
             context = {
                 "operation": operation,
@@ -195,6 +218,8 @@ class ChatCompletionProvider:
                 error = exc
             else:
                 logger.info("provider.request.completed", extra=context)
+                if cache_key is not None:
+                    model_cache.put(cache_key, text)
                 return result
 
             error.attempts = attempt

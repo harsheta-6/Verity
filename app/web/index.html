@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow" />
+    <title>Verity · Verified analysis</title>
+    <link rel="stylesheet" href="/assets/app.css" />
+    <script type="module" src="/assets/app.js"></script>
+  </head>
+  <body>
+    <header class="masthead">
+      <a class="brand" href="/" aria-label="Verity home"
+        ><span class="brand-mark">V</span> verity<span class="brand-dot"
+          >.</span
+        ></a
+      >
+      <span class="environment">
+        <span id="workspace-mode">LOCAL WORKSPACE</span>
+        <span class="status-dot"></span> Simulated actions
+      </span>
+    </header>
+    <div class="workspace">
+      <aside class="sidebar" aria-label="Analysis setup">
+        <div class="eyebrow">YOUR ANALYST, WITH RECEIPTS</div>
+        <h1>Ask. Check.<br />Then act.</h1>
+        <p class="muted">
+          Every finding carries a verdict. Every action has to earn its way
+          through.
+        </p>
+        <form id="run-form">
+          <label for="mode">Analysis mode</label>
+          <select id="mode">
+            <option value="fixture">Scripted demo · no API key</option>
+            <option value="live">Live model</option>
+          </select>
+          <label for="dataset">Dataset</label
+          ><select id="dataset"></select>
+          <label for="question">Your question</label>
+          <textarea id="question" rows="5" maxlength="4000" required></textarea>
+          <p id="mode-note" class="small muted"></p>
+          <label class="check"
+            ><input id="draft-alert" type="checkbox" checked /> Draft an
+            internal alert from the findings</label
+          >
+          <button id="start-run" class="primary" type="submit" disabled>
+            Run verified analysis <span aria-hidden="true">↗</span>
+          </button>
+        </form>
+        <button id="open-demo" class="secondary" type="button" hidden>
+          Open saved demo
+        </button>
+        <div class="history-heading">
+          <h2>Recent analyses</h2>
+          <button id="refresh-history" class="quiet" type="button">
+            Refresh
+          </button>
+        </div>
+        <div id="history-list" class="history-list">
+          <p class="small muted">Loading workspace…</p>
+        </div>
+        <p class="sidebar-foot small">
+          Fixture results test the pipeline. Live model accuracy remains
+          unmeasured.
+        </p>
+      </aside>
+      <main id="main">
+        <div id="error" class="error" role="alert" hidden></div>
+        <div class="main-heading">
+          <div>
+            <div class="eyebrow">EVIDENCE BEFORE CONFIDENCE</div>
+            <h2 id="run-title">Your analysis workspace</h2>
+          </div>
+          <span id="job-status" class="pill">Ready</span>
+        </div>
+        <div id="run-meta" class="small muted">
+          Choose the demo to follow a wrong number all the way to a corrected
+          alert.
+        </div>
+        <nav class="tabs" aria-label="Workspace views">
+          <button
+            type="button"
+            class="active"
+            data-view="analysis"
+            aria-pressed="true"
+          >
+            Analysis
+          </button>
+          <button type="button" data-view="actions" aria-pressed="false">
+            Actions <span id="action-count">0</span>
+          </button>
+          <button type="button" data-view="report" aria-pressed="false">
+            Report
+          </button>
+          <button type="button" data-view="benchmark" aria-pressed="false">
+            Benchmark
+          </button>
+        </nav>
+        <section id="view-analysis" class="view">
+          <div class="progress-panel">
+            <div class="section-heading">
+              <h3>Verification trail</h3>
+              <span id="stream-status" class="small muted">No active run</span>
+            </div>
+            <ol id="progress-list" aria-live="polite">
+              <li>Start an analysis to see its saved progress.</li>
+            </ol>
+          </div>
+          <div class="section-heading">
+            <h3>Claim ledger</h3>
+            <select id="attempt" aria-label="Analysis attempt" disabled>
+              <option>No attempts yet</option>
+            </select>
+          </div>
+          <div id="claim-counts" class="counts"></div>
+          <div id="claims">
+            <div class="empty">
+              <span class="empty-symbol">✓</span>
+              <h3>Confident words need evidence.</h3>
+              <p>
+                See supported facts, caught mistakes, and honest uncertainty
+                side by side.
+              </p>
+            </div>
+          </div>
+        </section>
+        <section id="view-actions" class="view" hidden>
+          <div class="section-heading">
+            <h3>Action outbox</h3>
+            <button id="draft-high" type="button" class="secondary" disabled>
+              Draft high-risk finance review
+            </button>
+          </div>
+          <p class="muted small">
+            All actions are simulations. High-risk drafts wait for an explicit
+            local operator decision.
+          </p>
+          <div id="actions">
+            <div class="empty">No actions have been proposed.</div>
+          </div>
+        </section>
+        <section id="view-report" class="view" hidden>
+          <div id="report-content" class="empty">
+            A stable report becomes available after claim verification.
+          </div>
+        </section>
+        <section id="view-benchmark" class="view" hidden>
+          <h3>Who checks the checker?</h3>
+          <p class="muted">
+            Measured seeded errors, clean controls, and the contribution of each
+            verification tier.
+          </p>
+          <div id="benchmark-content">Loading benchmark…</div>
+        </section>
+        <footer class="small muted">
+          Verity checks what the data can establish. It never turns an
+          unsupported cause into a fact.
+        </footer>
+      </main>
+    </div>
+    <dialog
+      id="evidence-dialog"
+      class="drawer"
+      aria-labelledby="evidence-title"
+    >
+      <div class="section-heading">
+        <h2 id="evidence-title">Claim evidence</h2>
+        <button
+          id="close-evidence"
+          class="quiet"
+          type="button"
+          aria-label="Close evidence"
+        >
+          Close ✕
+        </button>
+      </div>
+      <div id="evidence-content"></div>
+    </dialog>
+    <dialog id="decision-dialog" aria-labelledby="decision-title">
+      <form id="decision-form">
+        <h2 id="decision-title">Review action</h2>
+        <p id="decision-context" class="muted"></p>
+        <label for="actor">Local operator label</label
+        ><input
+          id="actor"
+          maxlength="100"
+          value="local-reviewer"
+          required
+        /><label for="reason">Reason for this decision</label
+        ><textarea id="reason" rows="3" maxlength="2000" required></textarea>
+        <p class="small muted">
+          This label is an audit entry for a trusted local operator. It is not
+          remote authentication.
+        </p>
+        <div class="button-row">
+          <button id="cancel-decision" type="button" class="secondary">
+            Cancel</button
+          ><button id="confirm-decision" type="submit" class="primary">
+            Confirm decision
+          </button>
+        </div>
+        <p id="decision-error" class="error" hidden role="alert"></p>
+      </form>
+    </dialog>
+  </body>
+</html>

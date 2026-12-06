@@ -42,6 +42,8 @@ def add_commands(parser) -> None:
     schema = commands.add_parser("schema", help="Inspect prompt-safe dataset metadata")
     schema.add_argument("--dataset", choices=sorted(DATASETS), required=True)
     commands.add_parser("init-state", help="Create run/query tables as the state writer")
+    serve = commands.add_parser("serve", help="Run the local API and browser workspace")
+    serve.add_argument("--port", type=int)
     from app.actions.cli import add_commands as add_action_commands
     from app.reports.cli import add_commands as add_report_commands
 
@@ -67,11 +69,11 @@ async def _analyze(args, settings, ledger, inspector, executor):
     fixtures = None
 
     if args.fixture_case:
-        from bench.phase2_cases import CASE_BY_ID, fixture_provider
+        from bench.analyst_cases import CASE_BY_ID, fixture_provider
 
         if args.retry:
-            from bench.phase5_cases import judge_provider
-            from bench.phase6_cases import RetryFixtures
+            from bench.retry_cases import RetryFixtures
+            from bench.verification_cases import judge_provider
 
             if args.question is not None:
                 raise ValueError("Fixture retries cannot override the question")
@@ -90,7 +92,7 @@ async def _analyze(args, settings, ledger, inspector, executor):
             if args.fixture_case == "tiered_ledger_demo":
                 if not args.verify:
                     raise ValueError("The tiered fixture requires --verify")
-                from bench.phase5_cases import demo_case, judge_provider
+                from bench.verification_cases import demo_case, judge_provider
 
                 judge_factory = partial(judge_provider, settings)
             elif args.verify:
@@ -108,14 +110,14 @@ async def _analyze(args, settings, ledger, inspector, executor):
     else:
         if not args.question:
             raise ValueError("Live analysis requires --question")
-        provider_factory = partial(ChatCompletionProvider, settings)
+        provider_factory = partial(ChatCompletionProvider, settings, purpose="analyst")
         if args.verify:
             if settings.judge_model_name is None:
                 raise JudgeConfigurationError()
             judge_settings = Settings(
                 **(settings.model_dump() | {"model_name": settings.judge_model_name})
             )
-            judge_factory = partial(ChatCompletionProvider, judge_settings)
+            judge_factory = partial(ChatCompletionProvider, judge_settings, purpose="judge")
         question, dataset_id, mode = args.question, args.dataset or "synthetic_ecommerce", "live"
     async with AsyncExitStack() as stack:
         provider = await stack.enter_async_context(provider_factory())
@@ -137,10 +139,14 @@ async def _analyze(args, settings, ledger, inspector, executor):
             from app.retry.service import RetryWorkflow
 
             extractor_provider = await stack.enter_async_context(
-                fixtures.provider("extractor") if fixtures else provider_factory()
+                fixtures.provider("extractor")
+                if fixtures
+                else ChatCompletionProvider(settings, purpose="extractor")
             )
             rederive_provider = await stack.enter_async_context(
-                fixtures.provider("rederiver") if fixtures else provider_factory()
+                fixtures.provider("rederiver")
+                if fixtures
+                else ChatCompletionProvider(settings, purpose="rederiver")
             )
             reviewer = ClaimReviewer(
                 ClaimExtractor(extractor_provider),
@@ -157,15 +163,24 @@ async def _analyze(args, settings, ledger, inspector, executor):
             )
         result = await analyst.analyze(question, dataset_id)
         if args.claims and result.run.status == "completed":
-            async with provider_factory() as review_provider:
-                result = await ClaimReviewer(
-                    ClaimExtractor(provider),
-                    Tier1Verifier(Rederiver(review_provider, executor)),
-                    inspector,
-                    ledger,
-                    mode=mode,
-                    router=router,
-                ).review(result.run.id)
+            extractor_provider = provider
+            if mode == "live":
+                extractor_provider = await stack.enter_async_context(
+                    ChatCompletionProvider(settings, purpose="extractor")
+                )
+            review_provider = await stack.enter_async_context(
+                provider_factory()
+                if mode == "fixture"
+                else ChatCompletionProvider(settings, purpose="rederiver")
+            )
+            result = await ClaimReviewer(
+                ClaimExtractor(extractor_provider),
+                Tier1Verifier(Rederiver(review_provider, executor)),
+                inspector,
+                ledger,
+                mode=mode,
+                router=router,
+            ).review(result.run.id)
         return result
 
 
@@ -181,6 +196,7 @@ def run_command(args) -> int:
                     settings.analytics_database_url,
                     settings.admin_database_url,
                     settings.model_api_key,
+                    settings.operator_password,
                 )
                 if value is not None
             ],
@@ -189,7 +205,7 @@ def run_command(args) -> int:
             if args.command == "schema":
                 if settings.analytics_database_url is None:
                     raise ValueError("Configure VERITY_ANALYTICS_DATABASE_URL")
-                result = SchemaInspector(settings.analytics_database_url).inspect(
+                result = SchemaInspector(settings.analytics_database_url, cache=True).inspect(
                     get_dataset(args.dataset)
                 )
                 print(result.prompt_text())
@@ -200,6 +216,13 @@ def run_command(args) -> int:
             ledger.initialize()
             if args.command == "init-state":
                 print(json.dumps({"state_initialized": True}))
+                return 0
+            if args.command == "serve":
+                from app.runtime import serve
+
+                if args.port is not None:
+                    settings = Settings(**(settings.model_dump() | {"port": args.port}))
+                serve(settings)
                 return 0
             from app.reports.cli import COMMANDS as REPORT_COMMANDS
             from app.reports.cli import run_command as run_report_command
@@ -235,7 +258,9 @@ def run_command(args) -> int:
                         args,
                         settings,
                         ledger,
-                        SchemaInspector(settings.analytics_database_url),
+                        SchemaInspector(
+                            settings.analytics_database_url, cache=not args.fixture_case
+                        ),
                         SandboxedExecutor(settings.analytics_database_url),
                     )
                 )

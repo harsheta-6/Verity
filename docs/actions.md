@@ -1,19 +1,19 @@
 # Gated actions and the simulated outbox
 
-Phase 7 drafts notes, alerts, tickets and read-only follow-up queries from saved
-claim evidence. Every proposal receives a server-evaluated gate and a persistent
+The action service drafts notes, alerts, tickets and read-only follow-up queries
+from saved claim evidence. Every proposal receives a server-evaluated gate and a persistent
 outbox entry. All delivery is simulated: no messages, external tickets, financial
 operations, jobs, or scheduled SQL executions are performed.
 
 ## Review locally
 
 ```powershell
-.\.venv\Scripts\python.exe -m bench.check_phase7
+.\.venv\Scripts\python.exe -m bench.check_actions
 .\.venv\Scripts\python.exe -m app list-actions --run RUN_UUID
 .\.venv\Scripts\python.exe -m app show-action ACTION_UUID
 ```
 
-[The acceptance report](phase7-validation.json) includes before/after snapshots:
+The action checks include before/after snapshots:
 a contradicted action is blocked, corrected retry evidence releases a new action,
 and a high-risk action waits for approval before a fixture operator approves and
 locally simulates it. Approvals in this benchmark apply only to synthetic fixture
@@ -112,8 +112,7 @@ approved, and rejected actions cannot be revived or simulated. Simulation requir
 Repeated simulation returns the existing result without another event.
 
 The CLI assumes a trusted local operator. `actor` is an audit label, not an
-authentication credential. Authenticated remote approvals belong to the later
-API/UI work. There is no delivery adapter or scheduler behind these commands.
+authentication credential. Remote approvals are not available; the local operator interface is trusted. There is no delivery adapter or scheduler behind these commands.
 
 ## Persistence and validation
 

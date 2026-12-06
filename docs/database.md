@@ -1,6 +1,6 @@
-# Phase 1 database setup and verification
+# Database setup and verification
 
-Phase 1 uses a real PostgreSQL database with three schemas:
+The application uses a real PostgreSQL database with three schemas:
 
 | Schema | Purpose | Owner |
 | --- | --- | --- |
@@ -23,7 +23,7 @@ From the repository root, with Python 3.12 or newer:
 .\.venv\Scripts\python.exe -m bench.local_postgres start
 .\.venv\Scripts\python.exe -m bench.public_data
 .\.venv\Scripts\python.exe -m bench.database
-.\.venv\Scripts\python.exe -m bench.check_phase1
+.\.venv\Scripts\python.exe -m bench.check_database
 ```
 
 The optional portable helper downloads pinned Windows x64 PostgreSQL 19 binaries
@@ -88,13 +88,13 @@ the two analytics schemas. The role defaults are:
 Qualify dataset tables with their schema name. PostgreSQL table/schema permissions
 enforce write denial even if a user turns off the read-only transaction default.
 Timeout/read-only session settings are defaults, rather than immutable caps.
-Phase 2's executor must independently enforce allowed SQL and time limits and
+The executor must independently enforce allowed SQL and time limits and
 prevent setting-changing queries; the role is one layer of that design.
 
-## Acceptance evidence
+## Verify the database
 
 ```powershell
-.\.venv\Scripts\python.exe -m bench.check_phase1 --output docs/phase1-validation.json
+.\.venv\Scripts\python.exe -m bench.check_database
 .\.venv\Scripts\python.exe -m pytest --postgres -q
 ```
 
@@ -106,9 +106,9 @@ inside a forced-rollback transaction, so unexpected privileges cannot leave a
 probe's writes behind. A `pg_sleep(4)` query must be cancelled by the actual
 three-second role timeout.
 
-The saved [validation report](phase1-validation.json) contains no credentials.
-It records server version, role, results, source hashes, permission-denial SQLSTATE
-`42501`, and timeout SQLSTATE `57014`. PostgreSQL exact numeric aggregates appear
+The validation output contains no credentials and records server version, role,
+results, source hashes, permission-denial SQLSTATE `42501`, and timeout SQLSTATE
+`57014`. PostgreSQL exact numeric aggregates appear
 as decimal strings in JSON to preserve precision.
 
 The regular `pytest` command keeps database integration tests explicitly skipped.

@@ -1,5 +1,3 @@
-"""Twenty hand-annotated narrative fixtures; no live extraction accuracy is claimed."""
-
 import json
 from dataclasses import dataclass, replace
 from uuid import uuid4
@@ -9,7 +7,7 @@ import httpx
 from app.config import Settings
 from app.models import ExtractedClaims, QueryRecord
 from app.providers import ChatCompletionProvider
-from bench.phase2_cases import CASE_BY_ID, AnalystCase
+from bench.analyst_cases import CASE_BY_ID, AnalystCase
 
 WEST_SQL = CASE_BY_ID["west_revenue"].sql
 MAY_SQL = CASE_BY_ID["may_revenue"].sql

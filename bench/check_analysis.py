@@ -13,7 +13,7 @@ from app.ledger import Ledger, LedgerError
 from app.logging import configure_logging
 from app.sandbox.executor import SandboxedExecutor
 from app.schema import SchemaError, SchemaInspector
-from bench.phase2_cases import CASES, fixture_provider
+from bench.analyst_cases import CASES, fixture_provider
 
 REJECTED_SQL = {
     "drop": "DROP TABLE analytics_synthetic.orders",
@@ -83,7 +83,6 @@ async def check(settings: Settings) -> dict:
             {"case": name, "run_id": str(result.run.id), "blocked_before_execution": True}
         )
     return {
-        "phase": 2,
         "passed": True,
         "model_mode": "fixture",
         "database": "real_postgresql",
@@ -97,7 +96,7 @@ async def check(settings: Settings) -> dict:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--output", type=Path)
+    parser.add_argument("--output", type=Path, default=Path(".local/validation/analysis.json"))
     args = parser.parse_args(argv)
     settings = get_settings()
     configure_logging(
@@ -116,12 +115,11 @@ def main(argv: list[str] | None = None) -> int:
     try:
         report = asyncio.run(check(settings))
     except (ValueError, AssertionError, LedgerError, SchemaError) as exc:
-        print(f"Phase 2 fixture acceptance failed ({type(exc).__name__}); credentials omitted.")
+        print(f"Analysis fixture check failed ({type(exc).__name__}); credentials omitted.")
         return 1
     rendered = json.dumps(report, indent=2) + "\n"
-    if args.output:
-        args.output.parent.mkdir(parents=True, exist_ok=True)
-        args.output.write_text(rendered, encoding="utf-8")
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    args.output.write_text(rendered, encoding="utf-8")
     print(rendered, end="")
     return 0
 

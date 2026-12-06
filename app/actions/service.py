@@ -3,6 +3,7 @@ import asyncio
 from app.actions.models import ActionRequest, DraftAttempt
 from app.actions.policy import evidence_digest, gate_reasons, proposal_key, render_payload, risk_for
 from app.actions.store import ActionConflict, ActionError
+from app.async_tasks import complete_on_cancel
 
 
 class ActionService:
@@ -41,6 +42,8 @@ class ActionService:
             and self.adversary is not None
         ):
             adversarial = await self.adversary.verify(request, payload, source)
-        return await asyncio.to_thread(
-            self.store.create, run_id, request, attempt, adversarial, source_sha, mode=self.mode
+        return await complete_on_cancel(
+            asyncio.to_thread(
+                self.store.create, run_id, request, attempt, adversarial, source_sha, mode=self.mode
+            )
         )

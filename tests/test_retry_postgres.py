@@ -15,7 +15,7 @@ from app.retry.feedback import build_feedback
 from app.retry.ledger import RetryLedger
 from app.retry.models import RetrySession
 from app.retry.service import RetryWorkflowError
-from bench.check_phase6 import fixture_workflow, run_case
+from bench.check_retries import fixture_workflow, run_case
 
 pytestmark = pytest.mark.postgres
 

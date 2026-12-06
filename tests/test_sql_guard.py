@@ -3,8 +3,8 @@ from sqlglot import parse_one
 
 from app.datasets import get_dataset
 from app.sandbox.guard import SqlRejected, validate_sql
-from bench.check_phase2 import REJECTED_SQL
-from bench.phase2_cases import CASES
+from bench.analyst_cases import CASES
+from bench.check_analysis import REJECTED_SQL
 
 SYNTHETIC = get_dataset("synthetic_ecommerce")
 

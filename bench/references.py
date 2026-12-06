@@ -1,8 +1,4 @@
-"""Reference questions with independently stated ground-truth answers.
-
-Expected values come from the Phase 1 truth key, not candidate query execution.
-The clean query fixtures emulate question-only re-derivation; no LLM is measured.
-"""
+"""Dataset truth and clean query fixtures for the question-only re-derivation benchmark."""
 
 from dataclasses import dataclass
 

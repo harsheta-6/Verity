@@ -2,7 +2,7 @@ import psycopg
 import pytest
 
 from app.config import Settings
-from bench.check_phase1 import validate
+from bench.check_database import validate
 from bench.database import initialize
 
 pytestmark = pytest.mark.postgres
@@ -11,7 +11,7 @@ pytestmark = pytest.mark.postgres
 @pytest.fixture(scope="module")
 def database_settings(request):
     if not request.config.getoption("--postgres"):
-        pytest.skip("Use --postgres after the Phase 1 database setup")
+        pytest.skip("Use --postgres after setting up the database")
     settings = Settings()
     assert settings.admin_database_url is not None
     assert settings.analytics_database_url is not None

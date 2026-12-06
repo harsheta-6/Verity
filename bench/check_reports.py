@@ -17,7 +17,7 @@ from app.reports.models import record_digest
 from app.reports.renderer import render_report
 from app.reports.server import make_server
 from app.reports.store import ReportStore
-from bench.check_phase5 import full_review
+from bench.check_verification import full_review
 
 
 class PageLinks(HTMLParser):
@@ -98,7 +98,6 @@ async def check(settings):
         server.server_close()
         worker.join(timeout=5)
     return {
-        "phase": 8,
         "passed": True,
         "checked_at": datetime.now(UTC).isoformat(),
         "model_mode": "scripted_http_fixture",
@@ -118,7 +117,7 @@ async def check(settings):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Validate ledger reports on PostgreSQL")
-    parser.add_argument("--output", type=Path, default=Path("docs/phase8-validation.json"))
+    parser.add_argument("--output", type=Path, default=Path(".local/validation/reports.json"))
     args = parser.parse_args(argv)
     configure_logging("WARNING")
     report = asyncio.run(check(get_settings()))

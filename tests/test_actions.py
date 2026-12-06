@@ -21,8 +21,8 @@ from app.models import AnalysisResult, NarrativeDraft, QueryRecord, Run, RunStat
 from app.retry.models import RetrySession
 from app.verify.models import ComparisonResult, Tier1Assessment
 from app.verify.numeric import match_claim
+from bench.action_cases import action_provider
 from bench.claim_cases import claim_cases
-from bench.phase7_cases import action_provider
 
 
 def source_for(case_id="cents", *, rederived=True):

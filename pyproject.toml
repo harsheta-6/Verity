@@ -9,6 +9,9 @@ description = "A verified data-analysis agent with evidence-linked reports and g
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
+    "fastapi>=0.165.2,<0.166",
+    "starlette>=1.10,<2",
+    "uvicorn>=0.55,<0.56",
     "httpx>=0.28,<1",
     "pydantic>=2.12,<3",
     "pydantic-settings>=2.12,<3",
@@ -18,13 +21,14 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest>=9,<10", "ruff>=0.14,<1"]
+ui = ["playwright>=1.65,<1.66"]
 
 [tool.setuptools.packages.find]
 include = ["app*", "bench*"]
 
 [tool.setuptools.package-data]
-bench = ["*.sql"]
-app = ["*.sql"]
+bench = ["*.sql", "benchmark-summary.json"]
+app = ["*.sql", "web/*.html", "web/*.css", "web/*.js"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

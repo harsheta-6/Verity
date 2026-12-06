@@ -1,0 +1,28 @@
+services:
+  - type: web
+    name: verity
+    runtime: python
+    plan: free
+    buildCommand: pip install .
+    startCommand: >-
+      env VERITY_PORT="$PORT" VERITY_PUBLIC_ORIGIN="$RENDER_EXTERNAL_URL"
+      sh -c 'python -m bench.seed_demo && exec python -m app.runtime'
+    healthCheckPath: /healthz
+    autoDeployTrigger: "off"
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.13.18
+      - key: VERITY_ENVIRONMENT
+        value: production
+      - key: VERITY_BIND_HOST
+        value: 0.0.0.0
+      - key: VERITY_ACCESS_MODE
+        value: password
+      - key: VERITY_OPERATOR_USERNAME
+        value: operator
+      - key: VERITY_OPERATOR_PASSWORD
+        generateValue: true
+      - key: VERITY_DATABASE_URL
+        sync: false
+      - key: VERITY_ANALYTICS_DATABASE_URL
+        sync: false

@@ -4,6 +4,7 @@ import logging
 import psycopg
 from pydantic import Field, SecretStr
 
+from app.cache import schema_cache, secret_scope
 from app.datasets import Dataset
 from app.models import Contract
 
@@ -45,10 +46,20 @@ class SchemaDescription(Contract):
 
 
 class SchemaInspector:
-    def __init__(self, analytics_url: SecretStr) -> None:
+    def __init__(self, analytics_url: SecretStr, *, cache: bool = False) -> None:
         self._url = analytics_url
+        self._cache_scope = secret_scope(analytics_url.get_secret_value()) if cache else None
 
     def inspect(self, dataset: Dataset) -> SchemaDescription:
+        key = (self._cache_scope, dataset)
+        if self._cache_scope is not None and (cached := schema_cache.get(key)) is not None:
+            return SchemaDescription.model_validate_json(cached)
+        description = self._inspect(dataset)
+        if self._cache_scope is not None:
+            schema_cache.put(key, description.model_dump_json())
+        return description
+
+    def _inspect(self, dataset: Dataset) -> SchemaDescription:
         try:
             with psycopg.connect(self._url.get_secret_value(), connect_timeout=5) as connection:
                 if connection.execute("SELECT current_user").fetchone()[0] != "verity_analytics":

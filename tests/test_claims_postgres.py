@@ -21,7 +21,7 @@ from app.schema import SchemaInspector
 from app.verify.models import Tier1Result
 from app.verify.numeric import match_claim
 from app.verify.tier1 import assess_query
-from bench.check_phase4 import full_run
+from bench.check_claims import full_run
 from bench.claim_cases import demo_case
 
 pytestmark = pytest.mark.postgres

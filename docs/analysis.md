@@ -1,8 +1,8 @@
-# Phase 2: Analyst, executor, and saved runs
+# Analysis runs and SQL policy
 
-Phase 2 provides a CLI workflow that inspects the selected dataset, requests
-structured SQL, executes it through guardrails, requests a structured narrative,
-and saves the analysis. Every narrative remains an **unverified draft**.
+The analysis workflow inspects the selected dataset, requests structured SQL,
+executes it through guardrails, requests a structured narrative, and saves the
+result. Every narrative remains an **unverified draft**.
 `completed` means the analysis pipeline finished; claim verification has not run.
 
 ```mermaid
@@ -19,7 +19,7 @@ flowchart LR
 
 ## Try it locally
 
-Use the existing Phase 1 database and environment. If the server is stopped:
+Use the existing local database and environment. If the server is stopped:
 
 ```powershell
 .\.venv\Scripts\python.exe -m bench.local_postgres start
@@ -64,10 +64,10 @@ initialization command is `python -m app init-state`; no admin credential is use
 | `public_count` | public | Number of campaign records |
 | `subscription_rate` | public | Subscribed campaign rows and percentage |
 
-Run all ten, plus thirteen malicious-SQL scenarios, and save the acceptance record:
+Run all ten, plus thirteen malicious-SQL scenarios, and run the workflow checks:
 
 ```powershell
-.\.venv\Scripts\python.exe -m bench.check_phase2 --output docs/phase2-validation.json
+.\.venv\Scripts\python.exe -m bench.check_analysis
 ```
 
 Each positive fixture must match its expected query results and reload from the
@@ -97,7 +97,7 @@ The public dataset exposes only `contacts` to model SQL, not provenance tables.
 
 Prompts receive metadata and definitions, without seed targets, reference answers,
 source rows, private state, or database/API credentials. Fixture reference answers
-live in `bench/phase2_cases.py`; they are used by the explicit test provider rather
+live in `bench/analyst_cases.py`; they are used by the explicit test provider rather
 than the real analyst prompt. The narrative step receives the executed SQL and a
 bounded result preview. Question and result strings are treated as data.
 
@@ -117,7 +117,7 @@ follow PostgreSQL case rules. String literals and comments are parsed as such.
 Physical tables are qualified to the selected schema. The executor runs the
 validated AST serialization, with comments removed, inside an outer row limit;
 the original draft SQL is retained separately. This is syntax/access enforcement,
-not a proof of the query's business logic. Verification is later work.
+not a proof of the query's business logic. Verification evaluates claims and query evidence.
 
 The executor uses only the analytics connection, checks its role identity, and
 sets read-only transactions, `search_path=pg_catalog`, UTC, and a timeout of at
@@ -135,7 +135,7 @@ an operating-system memory sandbox. SQL input is capped at 20,000 characters and
 Narratives receive at most 50 stored rows and 200 KB of context, with explicit
 preview/truncation flags. The full capped query result remains in the ledger.
 No numeric claim matching, judge, retry feedback loop, action gate or report UI
-is implemented in this phase.
+is implemented in the offline provider demo.
 
 ## Persistence and failure behavior
 
@@ -170,7 +170,7 @@ The PostgreSQL tests cover the ten-question path, malicious SQL persistence,
 metadata keys, caps, real query timeout, empty/error results, precision, large
 cells, wrong-role refusal, private-table isolation, ledger transitions, and CLI
 reload. Unit tests cover SQL policy and provider/schema/cancellation failures.
-See [phase2-validation.json](phase2-validation.json) for saved fixture run IDs.
+The validation command writes its result under `.local/validation/analysis.json`.
 
 Technical references: [SQLGlot](https://sqlglot.com/sqlglot.html) and
 [Psycopg cursor behavior](https://www.psycopg.org/psycopg3/docs/advanced/cursors.html).

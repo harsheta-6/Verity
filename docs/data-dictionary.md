@@ -1,7 +1,7 @@
-# Phase 1 data dictionary and ground-truth key
+# Data dictionary and ground-truth key
 
 This is the benchmark author's key. It must not be supplied to the analyst or
-independent re-deriver in later phases. Their prompts should receive the schema
+independent re-deriver. Its prompts receive the schema
 and business metric definitions; expected answers belong only in evaluation.
 
 ## Synthetic dataset

@@ -124,7 +124,7 @@ redacts its configured credential strings; custom entry points can pass known
 strings via `configure_logging(secrets=[...])`. Callers must still avoid putting
 sensitive values in log messages. Application output is separate from logs.
 
-## Acceptance and limitations
+## Provider behavior and limitations
 
 Run `python -m app --provider-demo` for the offline acceptance check. It sends one
 plain and one structured request through the real adapter using HTTPX's
@@ -135,8 +135,8 @@ records share the result's run ID.
 
 `python -m app --provider-live` exercises the same two methods against the
 configured service. Live credentials and model availability have not been tested
-in this phase. The offline result demonstrates the interface and validation;
-model reasoning quality will be measured in later benchmark phases.
+in the offline provider demo. The offline result demonstrates the interface and validation;
+model reasoning quality has not been measured with live models.
 
 References: [Chat Completions API](https://developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create),
 [structured output](https://developers.openai.com/api/docs/guides/structured-outputs),

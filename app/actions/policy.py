@@ -48,6 +48,7 @@ def evidence_digest(source):
 def proposal_key(run_id, request, source_sha256):
     data = request.model_dump(mode="json", exclude={"supersedes_action_id"})
     data["evidence_claim_ids"] = sorted(data["evidence_claim_ids"])
+    # Persisted proposal keys depend on this namespace.
     return digest(
         {"policy": "phase7-v1", "run_id": str(run_id), "request": data, "source": source_sha256}
     )

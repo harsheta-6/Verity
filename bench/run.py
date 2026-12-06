@@ -245,13 +245,12 @@ async def run_benchmark(settings: Settings) -> dict:
     equivalent = [row for row in rows if row["expected"] == "equivalent"]
     faulty = [row for row in rows if row["expected"] == "faulty"]
     return {
-        "phase": 3,
         "checked_at": datetime.now(UTC).isoformat(),
         "tier": 1,
         "database": "real_postgresql",
         "rederivation_mode": "clean_reference_fixture",
         "live_model_validation": "deferred_by_user",
-        "claim_verification": "not_implemented",
+        "claim_verification": "out_of_scope",
         "scope": (
             "Static metrics are model-free; combined metrics use known-correct "
             "re-derivation fixtures, not live LLMs."

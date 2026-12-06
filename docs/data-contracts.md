@@ -1,15 +1,14 @@
 # Data contracts
 
-`app/models.py` defines the shared Pydantic contracts from the build plan. Use
+`app/models.py` defines the shared Pydantic contracts. Use
 `model_validate()` or `model_validate_json()` at incoming boundaries and
 `model_dump_json()` for JSON storage or transport. Unknown fields, invalid enum
 values, blank text, and non-finite numeric result values are rejected. JSON
-schemas are available through `model_json_schema()` for future structured output.
+schemas are available through `model_json_schema()` for structured output.
 
-These are record validation rules. Referenced records must be resolved by the
-future ledger service, SQL must pass through the executor, and action eligibility
-must be decided by the action engine. Constructing a record does not perform any
-of those operations. Revalidate changed records at persistence boundaries;
+These are record validation rules. Referenced records are resolved by the ledger;
+SQL passes through the executor, and the action service evaluates eligibility.
+Constructing a record does not perform those operations. Revalidate changed records at persistence boundaries;
 in-place mutation and unchecked `model_copy(update=...)` bypass construction checks.
 
 ## Records
@@ -28,10 +27,9 @@ IDs are generated for new records; foreign IDs must be supplied. New runs start
 
 ## Query results and evidence
 
-Phase 2 adds `SqlDraft`, `NarrativeDraft`, and `AnalysisResult`. Analysis results
+The analysis workflow uses `SqlDraft`, `NarrativeDraft`, and `AnalysisResult`. Analysis results
 include `provider_mode` (`live` or `fixture`) and a fixed `verification_status` of
-`not_run`. Completed analyses are unverified drafts until later verification
-phases. `QueryRecord.executed_sql` holds the exact bounded SQL used by the
+`not_run`. Completed analyses are unverified drafts until verification runs. `QueryRecord.executed_sql` holds the exact bounded SQL used by the
 executor; it stays null when the SQL guard rejects a draft before execution.
 
 Results store at most 1,000 rows. Each row must have exactly as many cells as there
@@ -77,7 +75,7 @@ Actions require at least one evidence claim UUID. Blocked actions require a
 reason. High-risk actions must supply an explicit approval state other than
 `not_required`; they should start `pending`. Gate eligibility and approval are
 separate: an allowed gate does not authorize dispatch without any required
-approval. The [Phase 7 action layer](actions.md) enforces gates, versioned approval
+approval. The [action layer](actions.md) enforces gates, versioned approval
 transitions and local outbox simulation.
 
 Correct benchmark baselines use `mutation_type="none"` and have no candidate.
@@ -125,7 +123,7 @@ or run a verifier. See the contract tests for linked records and invalid inputs.
 Pydantic references: [models](https://docs.pydantic.dev/latest/concepts/models/)
 and [validators](https://docs.pydantic.dev/latest/concepts/validators/).
 
-## Phase 4 extraction and review contracts
+## Claim extraction and review contracts
 
 `TextSpan` uses nonempty zero-based character offsets with an exclusive end.
 `ClaimDraft` adds a required source span, numeric assertions, and optional label
@@ -139,7 +137,7 @@ optional at the general contract boundary and required where the review needs th
 SHA-256, provider mode, ordered claims/verdicts, optional re-derived query and
 Tier 1 assessment, and a sanitized failure. It requires exactly one aligned verdict
 per claim. Mechanical support requires numeric bindings and matching references;
-all support requires passing query checks. Phase 5 adds routing traces and saved
+all support requires passing query checks. Tier routing saves traces and saved
 statistical query records. Traces must match every final verdict; later tiers cannot
 override mechanical contradictions, statistical warnings, or causal policy.
 The ledger enforces coverage, ownership, cell bounds, and atomic persistence.
@@ -193,3 +191,41 @@ a claim within that snapshot. The store saves a canonical SHA-256 digest, valida
 it on reload and enforces one report per run. Rendering escapes saved text and
 introduces no new model-authored facts. See [the report guide](reports.md) for
 presentation, snapshot immutability and local viewer boundaries.
+
+## API jobs and progress
+
+`StartRun` accepts an explicit fixture/live mode, registered dataset, optional
+question, a strict 0–2 retry budget and an alert-drafting preference. Scripted
+requests cannot override the fixture question or dataset. Live requests require
+a nonblank question. No gate, verdict or approval overrides are accepted.
+
+`JobRecord` stores the request, job/session UUID, creation time, lifecycle status
+and sanitized failure. Queued/running jobs transition to completed, failed or
+cancelled; terminal jobs reject further changes. `ProgressEvent` records a strictly
+positive sequence, stage, message, optional attempt run ID and creation time.
+The store serializes events per job and SSE supports replay by sequence.
+
+`ActionDecision` requires a nonnegative expected version, nonblank operator label
+and reason. The existing action store enforces legal transitions, actor policy,
+immutable payloads and evidence gates. See [the API/UI guide](api-ui.md) for ID
+relationships, request protection, single-worker recovery and local operator scope.
+
+## Runtime and seed metadata
+
+`Settings` now validates the workflow deadline, bind address, port, canonical
+public origin and operator access mode. Non-loopback binding requires password
+access and an explicit origin; non-loopback origins require HTTPS. The operator
+password is a masked secret. Password-mode API requests cannot invoke live model
+workflows or draft actions from legacy live analyses.
+
+`verity.demo_seeds` links an integer seed version to a completed API job. Metadata
+is published only after both reviewed attempts, reports and simulated proposals
+are saved. A seed lock serializes creation; the existing server lock prevents a
+new seed worker from racing an active API worker. Reuse preserves all subsequent
+operator decisions. `demo_job_id` and `demo_seed_version` are authenticated config
+metadata in password mode, not evidence of a fresh model analysis.
+
+Terminal jobs can carry a sanitized user-facing diagnostic for exhausted
+verification. An overall deadline settles cancellation before recording failure;
+the saved retry session and partial evidence remain inspectable. See
+[the runtime guide](runtime.md) for caching and deployment boundaries.

@@ -15,6 +15,8 @@ Reason from the question, choose the correct entity grain and denominator, pre-a
 one-to-many joins, and use explicit UTC period boundaries. Return structured SQL only.
 Follow the dataset boundary and the ordinary SELECT subset: no writes, settings, locking,
 recursive CTEs, set operations, table functions or arbitrary functions. Do not infer causes.
+Use SELECT NULL AS data_unavailable when the answer needs information outside this dataset.
+Use SELECT NULL AS clarification_required when the question lacks a necessary metric or scope.
 """
 
 

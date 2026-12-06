@@ -14,9 +14,9 @@ from app.models import Run
 from app.reports.models import record_digest
 from app.reports.renderer import render_evidence, render_report
 from app.reports.store import ReportError, ReportStore
-from bench.check_phase5 import full_review
-from bench.check_phase8 import check
-from bench.phase5_cases import statistical_cases
+from bench.check_reports import check
+from bench.check_verification import full_review
+from bench.verification_cases import statistical_cases
 
 pytestmark = pytest.mark.postgres
 
